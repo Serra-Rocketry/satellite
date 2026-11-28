@@ -442,7 +442,7 @@ _(Números conforme o Mission Report final. Post sobre o pipeline RocketPy, mas 
 
 # Domingo, 30/08 — “Countdown” → **Instagram**
 
-_(Data confirmada: lançamento em 04/09. Hora segue placeholder até sair a janela de voo — a landing page pública usa 09:00 BRT como referência do countdown.)_
+_(Data confirmada: lançamento em 04/09. Hora segue placeholder até sair a janela de voo — a landing page pública usa 18:00 BRT como referência do countdown.)_
 
 ### Conteúdo extra — a simulação que conta os dias junto
 

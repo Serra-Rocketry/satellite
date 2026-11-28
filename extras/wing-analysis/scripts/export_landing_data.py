@@ -6,7 +6,7 @@ Roda headless (sem display), re-executa a simulacao com GFS e gera:
   - data/trajectory_3d.json           -> Plotly trace (ascent + parachute + SRAB)
   - data/trajectory_topdown.geojson   -> Polylines vista superior (Leaflet)
 
-Target launch: 2026-09-04 09:00 BRT (UTC-03) = 2026-09-04 12:00 UTC.
+Target launch: 2026-09-04 18:00 BRT (UTC-03) = 2026-09-04 21:00 UTC.
 A simulacao e re-rodada com GFS mais recente para essa data/hora.
 
 Uso:
