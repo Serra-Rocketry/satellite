@@ -1,10 +1,10 @@
 {
-  "generated_at_utc": "2026-09-10T21:07:44Z",
+  "generated_at_utc": "2026-09-05T11:36:57Z",
   "launch": {
     "datetime_local_brt": "2026-09-04T18:00:00-03:00",
     "datetime_utc": "2026-09-04T21:00:00Z",
-    "latitude": -21.9430528,
-    "longitude": -48.9540861,
+    "latitude": -21.942472,
+    "longitude": -48.952111,
     "elevation_m": 478,
     "rail_length_m": 4.0,
     "inclination_deg": 85,
@@ -12,52 +12,52 @@
   },
   "atmospheric_model": {
     "type": "GFS",
-    "gfs_run_date_utc": "2026-09-03",
-    "note": "Launch time updated to 2026-09-04 18:00 BRT (21:00 UTC). Trajectory KPIs were generated with the 2026-09-03 GFS run and were not re-simulated."
+    "gfs_run_date_utc": "2026-09-04",
+    "note": "GFS forecast for the actual 2026-09-04 18:00 BRT (21:00 UTC) launch. Simulation generated on 2026-09-05."
   },
   "ascent": {
-    "apogee_m_agl": 969.491408295431,
-    "apogee_m_asl": 1445.066603607931,
-    "apogee_time_s": 14.39414358206855,
-    "out_of_rail_velocity_m_s": 21.608108178136273,
-    "max_speed_m_s": 143.22439327402816,
-    "max_mach": 0.4200660261068046,
-    "max_acceleration_m_s2": 118.16445281447126,
-    "max_acceleration_g": 12.049420833258173
+    "apogee_m_agl": 924.1047831841051,
+    "apogee_m_asl": 1399.6376506157458,
+    "apogee_time_s": 14.182448339615267,
+    "out_of_rail_velocity_m_s": 21.31739371254187,
+    "max_speed_m_s": 137.83730371517922,
+    "max_mach": 0.3965166972625665,
+    "max_acceleration_m_s2": 113.664288033664,
+    "max_acceleration_g": 11.59053173445203
   },
   "parachute_descent": {
-    "impact_x_m": -283.0391894043062,
-    "impact_y_m": -133.79522921846782,
-    "drift_m": 313.0692353142817,
-    "descent_time_s": 124.85928734085033,
-    "impact_lat": -21.945595372668024,
-    "impact_lon": -48.95550009705373
+    "impact_x_m": 280.22470460408397,
+    "impact_y_m": -114.74568327761862,
+    "drift_m": 302.80762358516284,
+    "descent_time_s": 115.27664465520593,
+    "impact_lat": -21.939954710163455,
+    "impact_lon": -48.95332367446554
   },
   "srab_descent": {
-    "impact_x_m": -139.75460519534164,
-    "impact_y_m": 129.43889220201083,
-    "drift_m": 190.4882581362683,
-    "descent_time_s": 72.36464284201246,
-    "impact_velocity_m_s": 13.327694278349819,
-    "impact_spin_rpm": 523.297140475728,
+    "impact_x_m": 114.92973648700182,
+    "impact_y_m": 15.542693746520385,
+    "drift_m": 115.97594430686823,
+    "descent_time_s": 68.88590383441975,
+    "impact_velocity_m_s": 13.333968721634976,
+    "impact_spin_rpm": 522.9965087246778,
     "target_velocity_m_s": 13.333333333333334,
     "lasc_limit_m_s": 20.0,
-    "impact_lat": -21.944308231236036,
-    "impact_lon": -48.9527181423136
+    "impact_lat": -21.94143957333375,
+    "impact_lon": -48.95194673911198
   },
   "impact_zone": {
-    "center_x_m": -211.39689729982393,
-    "center_y_m": -2.178168508228495,
-    "semi_axis_a_m": 349.85215610056065,
+    "center_x_m": 197.5772205455429,
+    "center_y_m": -49.60149476554912,
+    "semi_axis_a_m": 305.2348417497876,
     "semi_axis_b_m": 200.0,
-    "area_km2": 0.21981859268961415,
-    "impact_lat": -21.944308231236036,
-    "impact_lon": -48.9527181423136
+    "area_km2": 0.19178470729215516,
+    "impact_lat": -21.94143957333375,
+    "impact_lon": -48.95194673911198
   },
   "vehicles": {
     "dedalo": {
-      "dry_mass_kg": 4.61,
-      "liftoff_mass_kg": 4.81,
+      "dry_mass_kg": 4.9,
+      "liftoff_mass_kg": 5.1,
       "diameter_mm": 106,
       "length_m": 2.53,
       "nose_type": "Ogive",
