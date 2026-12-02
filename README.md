@@ -13,3 +13,8 @@ Repositório do subsistema de satélite da Serra Rocketry.
 A `main` foi reiniciada para o **Helike II** (firmware novo em ESP-IDF/FreeRTOS,
 consumindo os componentes do `dev-libraries`). O código do Helike I permanece
 congelado em `dev-2026` / tag `helike-i/eol`.
+
+## Documentação
+
+- [Planejamento do Helike II](docs/planning/README.md) — decisões, Gantts, fluxograma e riscos
+- [`dev-libraries`](https://github.com/Serra-Rocketry/dev-libraries) — componentes ESP-IDF compartilhados

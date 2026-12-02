@@ -1,0 +1,371 @@
+# Pontos a serem desenvolvidos
+
+## Principais
+
+- Dossiê do setor
+- Definir escopo de melhoria da missão Helike II
+- Definir se a missão Helike II será a única a ser enviada para a LASC 8th
+- Desenvolver melhor a ideia do drone S&F
+- Alinhar tópicos de interferência com telemetria e controle
+- Definir governança do `dev-libraries` (naming, versionamento por submódulo, CI) e como satélite/foguete consomem
+- Fechar decisões de build do satélite (PlatformIO `espidf` agora, `idf.py` no futuro), storage (MicroSD + LittleFS) e local do componente MAVLink
+- Montar cronograma condicional
+
+## Secundários
+
+- Produzir frames 1P para merchandising;
+
+### Dossiê
+
+Um dossiê do setor já está sendo desenvolvido, de maneira a guiar próximos membros e passos no desenvolvimento de tecnologias para a LASC e outras competições.
+
+### Iterferência com Telemetria e Controle
+
+Foi definido que começaremos a utilizar o framework do ESP-IDF (via PlatformIO, `framework = espidf`) para os MCUs do projeto baseados em ESP32 (praticamente todos são). Logo as bibliotecas utilizadas precisam estar de acordo, então será necessária uma migração de todo o ecossistema das bibliotecas existentes para nossos use cases em C/C++.
+
+Essa migração é materializada no repositório compartilhado **`dev-libraries`**, que já adota o padrão de componentes ESP-IDF (`embedded/components/<modelo>/` + `embedded/examples/test_<modelo>/`, conforme issues #7–#12). Satélite e foguete consomem esses componentes via **submódulo pinado**, mantendo os repositórios de produto separados por setor. Os componentes são ESP-IDF puros (sem Arduino e sem dependência de PlatformIO), então a build de cada produto pode ser diferente sem alterar a biblioteca.
+
+Também foi definido que usaremos o protocolo **MAVLink 2** sobre LoRa (afetado pelo tópico do drone S&F). O **dialect XML é a fonte única** do protocolo e nasce no repositório do satélite, migrando para o `dev-libraries` quando estabilizar; é consumido por satélite, foguete, drone (ArduPilot/pymavlink) e gateway de solo.
+
+### Helike II
+
+Algumas coisas podem ser melhoradas do Helike para o Helike II. Nossos principal ponto de falha foi o operacional, muito por conta da falha na comunicação LoRa (problemas no air time da comunicação, frequência dos envios, choque com os pacotes do foguete e consequentemente falha na missão secundária). O mission report, apesar de muito bom, ainda falta um pouco de informações, falar dos materiais de construção, testes realizados além do SRAB, os membros e a gestão da missão. A nota referente ao design implementation está estranha, de fato, mas devemos tentar olhar o que pode ter acontecido para ter sido a nota que foi. A nota do pitch video foi boa, mas podemos melhorar se trabalharmos com antecedencia. O mission patch pode melhorar muito, sua nota foi horrível. Por fim, devemos fazer mais propaganda do Helike II, mesmo os membros da equipe não sabiam direito sobre ele ou não saberiam explicar se necessário.
+
+**Arquitetura do Helike II (revisada em 01/12/2026):**
+
+- **MCU:** ESP32-S3 (S3FH4R2 — dual-core Xtensa LX7 @ 240 MHz, 512 KB SRAM, 2 MB PSRAM quad, 4 MB flash), alinhado ao drone (S3).
+- **Sensores:** GPS **NEO-M8N**; barômetros **BMP280/BMP390** (foguete) e **BME280** (satélite — higrômetro obrigatório); IMU **ICM20602**; rádio **RFM95W**; armazenamento **MicroSD com fallback LittleFS**.
+- **Firmware:** reescrito do zero em ESP-IDF/FreeRTOS (sem reaproveitar `lib/calc`; preservar vetores de teste e especificações de apogeu, vz/EMA e validação de faixas).
+- **Repositórios:** produtos separados (`satellite`, `flight-computer`) consumindo `dev-libraries` por submódulo; Helike I congelado por tag.
+
+> Segundo o Hermes, para o mission report:
+> O relatório é tecnicamente brilhantena parte aerodinâmica, mas é desequilibrado.
+> 
+> Se analisarmos o report agora como um todo, considerando essas lacunas, a avaliação muda de "quase perfeito" para "excelente em um pilar, incompleto em outros".
+> 
+> Reavaliação Holística do Mission Report
+> 
+> O Grande Trunfo: A Vertical do SRAB
+> O relatório trata o SRAB não como um componente, mas como uma tese de engenharia. A profundidade da simulação, a calibração com testes reais e a análise de Monte Carlosão de nível profissional. Se a competição avaliasse apenas a recuperação, a nota seria 200.
+> 
+> As Lacunas (Onde a nota caiu):
+> 
+> 1. Desequilíbrio de Validação (V&V):
+>     • Existe um abismo entre a validação do SRAB e a de todo o resto. Enquanto as asas têm dashboards de certificação e iterações documentadas, a aviônica é validada comfrases como "bench test at 20% margin".
+>     • Faltou: Detalhar testes de estresse da eletrônica, testes de link LoRa em campo (alcance real vs. teórico) e testes de vibração/choque para a estrutura.
+> 
+> 2. Análise de Materiais Superficial:
+>     • O relatório cita que usa Alumínio, FRP e PETG, mas não faz a análise de engenharia desses materiais.
+>     • Faltou: Justificar o PETG frente a outros polímeros (resistência térmica, rigidez), discutir a massa específica da estrutura de alumínio e como a interfaceFRP-Alumínio se comporta sob carga.
+> 
+> 3. Invisibilidade da Gestão e do Time:
+>     • A "Filosofia dos Três Filtros" é um ótimo indício de gestão, mas ela está solta. O relatório não apresenta a estrutura da equipe, a divisão de responsabilidades ouum cronograma de marcos (milestones) quantitativo.
+>     • Faltou: Um organograma simples ou a descrição de quem foi responsável por qual subsistema, transformando a "gestão" de um conceito filosófico em um processoorganizacional documentada.
+> 
+> Veredito Final
+> 
+> O relatório foi penalizado por ser especialista demais. Ele provou que o SRAB funciona com maestria, mas falhou em provar com o mesmo rigor que o resto do satélite eraigualmente confiável.
+> 
+> Em resumo: a nota 188.62 reflete um trabalho de altíssimo nível técnico, mas que deixou de ser um "Relatório de Missão" (que deve cobrir o todo) para se tornar um"Relatório de Subsistema" (focado no SRAB) com anexos de aviônica.
+
+### Levar ou não outra missão
+
+Julgo que pode ser interessante, mas acho que seria válido apenas se no momento da inscrição do Helike II, ele já estivesse contruido ao menos. Do contrário, será apenas um peso extra para a equipe. Além do mais tem a chance de nossos amigos indianos tentarem vir novamente na próxima edição, logo, deixar o Thonyan II livre pode ser uma boa para fazermos a parceria com eles novamente.
+
+### O drone S&F
+
+> **Papel (decidido em 08/10/2026):** ferramenta do setor e missão secundária do Helike — não é uma segunda missão da LASC.
+
+- **Hardware:** ESP32‑S3 com módulo LoRa RFM95W e ESP32‑CAM acoplado; roda ArduPilot como companion computer.
+- **Comunicação:** utiliza o protocolo MAVLink v2 sobre LoRa (915 MHz, SF7 ou SF8, CR 4/5 ou 4/7) para troca de telemetria e comandos entre satélite, drone e estação de solo.
+- **Missão:** ao receber a coordenada da última posição conhecida do foguete, o drone entra em modo _GUIDED_ e voa até o ponto, executa um grid NxN para capturar fotos (via ESP32‑CAM) e medir o RSSI do sinal LoRa do foguete em cada vértice.
+- **Retorno:** concluído o grid, o drone aciona o comando `MAV_CMD_NAV_RETURN_TO_LAUNCH` (`RTL`) e retorna autonomamente à base.
+- **Integração com a WebUI:** o receptor de solo reconstrói os pacotes MAVLink em CSV e os envia por USB Serial, mantendo o formato já usado pela WebUI; assim a visualização em tempo real dos três nós (satélite, drone e solo) permanece inalterada.
+- **Nota de airtime (ver D2):** SF8 com CR 4/7 não cabe em janela de 5 Hz (struct 69 B = 299,5 ms; MAVLink ~90 B em SF8/CR 4/5 = 277 ms). Para o drone a 1–2 Hz há folga; para o satélite a 5 Hz, só SF7 + CR 4/5 com payload compacto.
+- **Perspectivas:** futuro desenvolvimento inclui suporte a múltiplos drones, otimização de parâmetros LoRa (SF 8 + CR 4/5) e uso de mensagens MAVLink customizadas para transmitir métricas de RSSI e estado de câmera.
+- **Arquitetura de software:** um gateway Python (pymavlink) no solo lê os pacotes LoRa brutos, decodifica MAVLink e converte para CSV compatível com a WebUI; o mesmo processo envia comandos de missão ao drone via MAVLink sobre LoRa.
+- **Grid de busca NxN:** o ponto alvo gera um quadrado de cobertura definido por um tamanho de célula (ex.: 10 m); são gerados waypoints `MAV_CMD_NAV_WAYPOINT` que o ArduPilot segue em modo GUIDED, garantindo sobreposição de 30 % entre células para robustez de RSSI.
+- **Acionamento da câmera:** o ArduPilot aciona um pino GPIO ao alcançar cada waypoint; o ESP32‑CAM conectado ao mesmo GPIO tira a foto, grava em SD com metadados (timestamp, lat/lon, RSSI) e opcionalmente transmite a miniatura via LoRa (payload ≤ 50 B).
+- **Medição de RSSI:** o receptor de solo captura `RADIO_STATUS` ou inclui um campo customizado `RSSI` nas mensagens MAVLink; esses valores são logados e enviados à WebUI para visualização em mapa de calor.
+- **Segurança e fail‑safe:** watchdog hardware monitorado, fallback automático para `RTL` após perda de link > 5 s ou bateria < 20 %; modo de emergência pode ser acionado por comando `MAV_CMD_DO_SET_MODE`.
+- **Riscos e mitigação:** interferência entre satélite e drone mitigada por taxas de transmissão diferentes (satélite 5 Hz, drone 1 Hz); uso de diferentes `sync_word` opcional; monitoração de carga de transmissão para evitar saturação do canal LoRa.
+
+---
+
+## Decisões e pendências (status em 08/10/2026)
+
+> Revisão cruzada dos documentos + respostas do lead do payload. Os docs sinalizam "D#" onde o item ainda afeta o texto.
+
+| ID | Tema | Status | O que foi decidido / o que falta | Docs afetados |
+|---|---|---|---|---|
+| **D1** | Downlink de comandos (Solo→Satélite) | ✅ **Decidido: ENTRA no MVP** | Vira F11 (PRD), S11 (user-stories, estimativa preliminar 5 pts), Prompt 6 (vibe-spec) e A2.6 sem condicionante. Atende OR-DUPLEX (50 pts). Timing das janelas de RX depende de D2. | PRD, user-stories, vibe-spec, prototype-plan, A2.6 |
+| **D2** | Taxa de TX do satélite, SF e CR | ⏳ **Adiada — será recalculada no momento certo** | Gatilho: após - (forense do link) e antes de iniciar A2.4/A2.5 (Jan/27). Até lá, usar config estática conservadora (SF7/CR 4/5, TX ≤ 1 Hz). Referência: struct 69 B em SF8+CR 4/7 = 299,5 ms e MAVLink ~90 B em SF8 = 277 ms **não cabem na janela de 5 Hz (200 ms)**. | PRD, S8/S9/S11, vibe-spec, A2.4–A2.5 |
+| **D3** | Papel do drone | ✅ **Decidido: ferramenta do setor / missão secundária do Helike** — *não* é uma segunda missão da LASC | Não depende de regra de inscrição de 2ª missão. Contin uma competindo por capacidade (S1). **Em aberto, separado:** levar *outro satélite* (ex.: Thonyan II), conforme "Levar ou não outra missão" e "Definir se o Helike II será o único". | Track B, S1/S2, riscos |
+| **D4** | Data do Mission Report e dos Progress Updates | ⏳ **Sem data: 8ª edição ainda não anunciada** | Planejar com cenário antecipado (congelar texto de V&V em Mai/27). Revisar quando o SCSM 2027 sair; enquanto isso, usar os prazos do SCSM E07 R01 (2026) como referência. | C1, PU (S3), marcos |
+| **D5** | Frames 1P | 🟡 **Meta do lead: ≥ 3 frames prontos até Dez/26.** Lote de merch (Abr/27): **indefinido** | A meta cabe em A3.3 (compras, Nov) → A3.4 (usinagem IPRJ, Dez); comprar tubo para ≥ 3 + reserva e reservar slot do IPRJ em Nov. A composição dos 3 (1º artigo, candidato a voo, protótipo/merch) a definir. | A3.3–A3.4, A3.10, C6, quest-1p-frames-plan |
+| **D6** | MCU do Helike II | ✅ **Decidido: ESP32-S3 (S3FH4R2)** | Dual-core Xtensa LX7 @ 240 MHz, 2 MB PSRAM quad, 4 MB flash. A1.1 já atualizada para ESP32-S3; revisar a matriz de riscos. | A1.1, riscos |
+| **D7** | Build do satélite | 🟡 **Recomendado: PlatformIO `espidf` no Alpha; `idf.py` no produto** | Componentes são ESP-IDF puros; a casca de build é reversível. Mesmo `CMakeLists.txt`/componentes servem para os dois. | A1.1, A5.5 |
+| **D8** | Onde vive o componente MAVLink | ⏳ **Dialect começa no satélite; issue/componente em `dev-libraries` depois** | Fonte única do XML consumida por satélite, foguete, drone e solo. | A0.4, A2.1, A2.2 |
+| **D9** | Storage do Helike II | ✅ **Decidido: MicroSD primário + fallback LittleFS** | Revê o ADR-003 (LittleFS-only) para o Helike II. | A1.7 |
+| **D10** | Naming dos componentes | ✅ **Decidido: seguir as issues #7–#12 (`<modelo>/`)** | Renomear o único componente existente `sensor_lsm6ds3` → `lsm6ds3`. | A0.2 |
+
+---
+
+## Artefatos Gerados (Fonte da Verdade)
+
+| Arquivo | Finalidade | Quando usar |
+|---|---|---|---|
+| `discovery-plan_helike-ii_lasc2027.md` | Ciclo completo de discovery (10 ideias → 4 selecionadas → hipóteses → experimentos G2/G3). | Validar decisões e justificar mudanças de escopo. |
+| `PRD-helike-ii-comms-mvp.md` | PRD do Reliable-Comms MVP (objetivo, KRs, segmentos, solução F1–F10). | Alinhar stakeholders e servir de base para Issues. |
+| `user-stories_helike-ii-comms-mvp.md` | 10 histórias (S1–S10), 54 pontos, 4 sprints. S4 e S9 marcados como Alto Risco. | Criar Issues no GitHub com critérios de aceite. |
+| `prototype-plan_helike-ii-comms-mvp.md` | Plano de protótipo (5 sessões, 12–17h, ferramentas, riscos). | Executar o bring-up passo a passo. |
+| `vibe-spec_helike-ii-comms-mvp.md` | Spec pronta para Cursor/Claude Code (seções 1–9 + prompt sequence). | Colar direto no agent para gerar firmware. |
+| `payload-sector-quests-prompts.md` | 7 quests para cobrir tudo exceto firmware (frames, patch, marketing, report v2, ENMC, compliance, score-backlog). | Rodar cada quest em chat separado para gerar planos detalhados. |
+| `quest-1p-frames-plan.md` | Quest 1 — frames 1P (CAD, BOM, usinagem IPRJ, custo, QA). | Compras e usinagem (A3.3/A3.4/A3.10, C6). |
+| `quest-mission-patch-spec.md` | Quest 2 — brief, paleta, variantes e validação do mission patch. | Executar C2 e alimentar C4/C5. |
+| `quest-marketing-plan.md` | Quest 3 — calendário, LCCA, merch, hashtags, métricas, orçamento. | Executar C4/C5. |
+| `quest-mission-report-plan.md` | Quest 4 — plano de reescrita do Mission Report v2. | Executar C1 (Jun–Jul/27). |
+| `quest-compliance-pack.md` | Quest 6 — matriz SCSM, plano V&V, mock LRR, dossiê. | Executar A4/A5/A7. |
+| `quest-score-backlog.md` + `rubric-mapping.csv` | Quest 7 — modelo de pontos (índice de priorização) e fonte de verdade em CSV (v2, normalizado). | Ordenar o board do GitHub; recalibrar com scorecards 2026. |
+| `conversa_google_AI_keypoints.md` | Resumo verificado da conversa sobre payload binário/MAVLink e airtime. | Referência para D2 e A2.4–A2.5. |
+| `REFACTOR_PLAN.md` | Estratégia de repos (produtos separados + `dev-libraries`), padrão de componente e consumo por submódulo. | Executar A5.1; guiar o kickoff. |
+| [`dev-libraries`](https://github.com/Serra-Rocketry/dev-libraries) | Repositório compartilhado de componentes ESP-IDF e libs KiCad (issues #7–#12). | Fonte dos drivers; consumir via submódulo pinado. |
+
+---
+
+## Cronograma & Master Plan (LASC 2027)
+
+> **Premissas revisadas em 08/10/2026**
+> 1. **Data-alvo:** LASC 2027 (8ª edição), estimada em **Set/2027**.
+> 2. **Uma missão sob o setor de Payload — Helike II (satélite)** — com o **Drone S&F como ferramenta do setor / missão secundária do Helike** (decisão D3).
+> 3. **Construção 100% pronta em Mar/2027** → **Design Freeze** em **31/03/2027**. Testes de qualificação pós-freeze sobre a unidade de voo.
+> 4. **Após Mar/2027** restam apenas entregáveis de produção/divulgação/documentação: mission report v2, mission patch, pitch video e frames 1P.
+
+### Marcos (Milestones)
+
+| Data | Marco | Objetivo | Depende de |
+|---|---|---|---|
+| 29/09/26 | 1ª Revisão | Mapeamento detalhado de tarefas e divisão de escopo. | - |
+| 13/10/26 | 2ª Revisão | Validação de escopo e planos de contingência. | 1ª |
+| 20/10/26 | 3ª Revisão | Cronograma reverso e marcos críticos. | 2ª |
+| 27/10/26 | 4ª Revisão | Gantt geral + Diagrama de Rede (precedência). | 3ª |
+| 03/11/26 | 5ª Revisão | Validação final, LARA e mapeamento de insumos. | 4ª |
+| 30/11/26 | Kickoff | Refactor plan, compras e matriz de compliance. | 5ª |
+| 20/12/26 | **Alpha** | Componentes base em `dev-libraries` (BME280, ICM20602, NEO-M8N, MicroSD, RFM95W) com exemplos; `helike-ii` consumindo via submódulo; logging + loop 5 Hz; LoRa/MAVLink 2 básico. | A0.1–A0.3, A1.1–A1.8, A2.1–A2.3, A3 |
+| 31/01/27 | Beta | Firmware core estável + drone voando em bancada. | Alpha |
+| 28/02/27 | Integration | Integração do satélite + testes de desenvolvimento. | Beta |
+| **31/03/27** | **CONSTRUCTION COMPLETE / DESIGN FREEZE** | Satélite construído e congelado. | Integration |
+| 30/04/27 | **Qualificação V&V** | Vibração, térmico e choque sobre a unidade de voo. | Freeze |
+| 31/05/27 | LRR + Freeze do Drone | Launch Readiness Review; drone congelado. | V&V |
+| 30/06/27 | Pós-LRR | Ações corretivas e Draft Final do MR. | LRR |
+| 31/07/27 | Entrega MR | Finalização e revisão do Mission Report v2. | Pós-LRR |
+| 31/08/27 | Logística | Organização de transporte e checklist de viagem. | Produção |
+| Set/27 | **LASC 2027** | Lançamento. | Logística |
+
+---
+
+### 🛰️ Track A — Helike II (Satélite)
+
+#### 📦 EPIC A0 — Biblioteca compartilhada (`dev-libraries`)
+
+| ID | Tarefa | Janela | Depende | Critério de Sucesso |
+|---|---|---|---|---|
+| **A0.1** | Reconciliar local×origin; descartar `embedded/arduino/`; KiCad = origin; manter `tools/scan` e `docs` | Dez/26 | - | Repo limpo e sincronizado. |
+| **A0.2** | Fixar convenção de nomes (seguir issues #7–#12) e renomear `sensor_lsm6ds3` → `lsm6ds3` | Dez/26 | A0.1 | `embedded/README.md` atualizado. |
+| **A0.3** | Implementar componentes #7–#12 (NEO-M8N, BMP280, BMP390, ICM20602, RFM95W, MicroSD) + **BME280** | Dez/26 | A0.2 | Exemplos `test_<modelo>` funcionais. |
+| **A0.4** | Abrir issue/componente **MAVLink/telemetria** (dialect XML + codec) | Jan/27 | A2.1 | Componente compilando. |
+| **A0.5** | CI dos componentes + exemplos (`pio run -d examples/*`) | Jan/27 | A0.3 | Pipeline verde. |
+| **A0.6** | Tag `v0.1.0` + política de pin por submódulo | Jan/27 | A0.5 | Tag e submódulo pinados nos produtos. |
+
+#### 🚀 EPIC A1 — Migração Arquitetural (Arduino → ESP-IDF)
+
+| ID | Tarefa | Janela | Depende | Critério de Sucesso |
+|---|---|---|---|---|
+| **A1.1** | Setup ESP-IDF via PlatformIO (`framework = espidf`) + estrutura + Kconfig; target **ESP32-S3 (S3FH4R2)**; consumir `dev-libraries` via submódulo | Dez/26 | - | `pio run` ok para ESP32-S3. |
+| **A1.2** | Wrapper de logging (`esp_log`) | Dez/26 | A1.1 | Substitui todos os `Serial.print`. |
+| **A1.3** | Sensores de pressão: **BME280** (satélite) + BMP280/BMP390 (foguete), via `dev-libraries` | Dez/26 | A1.1, A0.3 | Leitura + umidade sem erros. |
+| **A1.4** | **ICM20602** via `dev-libraries` — decidir I2C ou SPI e documentar | Dez/26 | A1.1, A0.3 | Accel/gyro validados. |
+| **A1.5** | SPI compartilhado (**MicroSD + RFM95W**) via `dev-libraries` | Dez/26 | A1.1, A0.3 | Transações atômicas, sem corrupção. |
+| **A1.6** | Driver **NEO-M8N** (NMEA GGA/RMC + checksum) via `dev-libraries` | Dez/26 | A1.1, A0.3 | Fix válido. |
+| **A1.7** | **MicroSD primário + fallback LittleFS** (D9) | Dez/26 | A1.5 | CSV com fallback funcional. |
+| **A1.8** | Loop de 5 Hz (`esp_timer`/FreeRTOS) | Dez/26 | A1.3,A1.6 | Jitter < 10 ms. |
+| **A1.9** | Watchdog (TWDT) | Jan/27 | A1.8 | Reset correto. |
+| **A1.10** | Integração firmware (unidade de voo) | Fev/27 | A1.1–A1.9 | 24h sem reboot/WDOG. |
+| **A1.11** | Freeze firmware v2.0 (tag/release) | Mar/27 | A1.10 | Tag no GitHub. |
+
+#### 📡 EPIC A2 — Comunicações (MAVLink 2 + LoRa)
+
+| ID | Tarefa | Janela | Depende | Critério de Sucesso |
+|---|---|---|---|---|
+| **A2.1** | XML `SATELLITE_STATE` (dialect compartilhado; nasce no satélite) | Dez/26 | - | Campos documentados. |
+| **A2.2** | Integração MAVLink (C) no ESP-IDF — depende do componente A0.4 | Dez/26 | A1.1, A0.4 | Compila integrado. |
+| **A2.3** | Encoder telemetria (state→MAVLink) | Dez/26 | A2.1,A2.2 | Pacotes válidos em GCS. |
+| **A2.4** | Jitter adaptativo anti-colisão | Jan/27 | A1.8 | Redução de colisão em bench/campo. |
+| **A2.5** | Calibração airtime (SF/CR) | Jan/27 | A2.3 | Dentro do duty cycle. |
+| **A2.6** | Decoder comandos (Solo→Satélite) + ACK | Fev/27 | A2.3, A2.5 | Comando recebido, executado e confirmado. |
+| **A2.7** | Teste campo RSSI×distância/PER | Fev/27 | A2.5 | PER < 5%. |
+| **A2.8** | Freeze protocolo | Mar/27 | A2.7 | Esquema versionado. |
+
+#### 🔧 EPIC A3 — Estrutura, SRAB & Frames 1P
+
+| ID | Tarefa | Janela | Depende | Critério de Sucesso |
+|---|---|---|---|---|
+| **A3.1** | Revisão CAD Helike II | Out/26 | - | Modelo revisado. |
+| **A3.2** | Backplate + circuito AND | Out/26 | - | Esquema/layout finalizados. |
+| **A3.3** | Compras (tubos 50x50 para ≥ 3 frames + reserva) | Nov/26 | A3.2 | Insumos em estoque. |
+| **A3.4** | Usinagem frames IPRJ (meta: ≥ 3 frames) | Dez/26 | A3.3 | Conforme desenho; ≥ 3 unidades. |
+| **A3.5** | Montagem estrutura | Jan/27 | A3.4 | Dentro de tolerância. |
+| **A3.6** | Integração SRAB (Asa3 2 asas) | Fev/27 | A3.5 | Acopl도 e liberado. |
+| **A3.7** | Drop tests desenvolvimento | Fev/27 | A3.6 | 3 quedas válidas. |
+| **A3.8** | Teste 4 (~200m Asa3 2 asas) | Fev/27 | A3.6 | Executou/documentado. |
+| **A3.9** | Teste de Ejeção Horizontal (Simulação de Deployer) | Fev/Mar 27 | A3.6, A1.10 | Medição de V_ejeção, T_ejeção, T_antena, T_init e integridade mecânica. |
+| **A3.10** | Design Freeze estrutural | Mar/27 | A3.9 | CAD/estrutura congelados. |
+| **A3.11** | Produção frames 1P (merch) | Abr/27 | A3.10 | Lote fabricado/anodizado. |
+
+#### 📋 EPIC A4 — Compliance, Qualificação (V&V)
+
+| ID | Tarefa | Janela | Depende | Critério de Sucesso |
+|---|---|---|---|---|
+| **A4.1** | Matriz Compliance (SCSM→solução→verif.) | Nov/26 | - | Todos mapeados. |
+| **A4.2** | Massa/volume (PQB §7) | Dez/26 | A3.5 | Dentro dos limites. |
+| **A4.3** | Plano V&V (aceite+evidência) | Dez/26 | A4.1 | Cada req com método/evidência. |
+| **A4.4** | Achados abertos report | Dez/26 | - | Fechados/justificados. |
+| **A4.5** | Vibração (pós-freeze) | Abr/27 | A3.9,A1.11 | Unidade de voo OK. |
+| **A4.6** | Térmico (pós-freeze) | Abr/27 | A3.9,A1.11 | Estável. |
+| **A4.7** | Choque (pós-freeze) | Abr/27 | A3.9,A1.11 | Sem danos. |
+| **A4.8** | Campo (link final) | Mai/27 | A4.5 | Validado. |
+| **A4.9** | Mock LRR | Mai/27 | A4.1,A4.5–A4.8 | Sem pendências críticas. |
+| **A4.10** | Correções pós-LRR | Jun/27 | A4.9 | Ações fechadas. |
+| **A4.11** | Investigar a nota de Design Implementation 2026 | Out–Nov/26 | - | Causa provável documentada. |
+
+#### 📚 EPIC A5 — Gestão de Conhecimento & Repo
+
+| ID | Tarefa | Janela | Depende | Critério de Sucesso |
+|---|---|---|---|---|
+| **A5.1** | `REFACTOR_PLAN.md` | Out/26 | - | Documento guia. |
+| **A5.2** | Dossiê do setor | Nov/26–Fev/27 | A5.1 | Onboarding pronto. |
+| **A5.3** | Saneamento/versionamento repo | Dez/26 | A1.10 | Tags v1.0/v2.0. |
+| **A5.4** | Atualizar `docs/software.md` | Fev/27 | A1.10 | Reflete ESP-IDF+MAVLink2. |
+| **A5.5** | CI (build+lint) dos produtos + componentes/exemplos do `dev-libraries` | Jan/27 | A1.1, A0.5 | Pipeline verde. |
+| **A5.6** | Governança `dev-libraries` (CODEOWNERS, versionamento, pin por submódulo) | Jan/27 | A0.6 | Política documentada. |
+
+### 🚁 Track B — Drone S&F (ferramenta do setor / missão secundária do Helike)
+
+#### 🔌 EPIC B1 — Hardware
+
+| ID | Tarefa | Janela | Depende | Critério de Sucesso |
+|---|---|---|---|---|
+| **B1.1** | Integração ESP32-CAM e Payload LoRa | Nov/26 | - | Câmera e rádio operacionais. |
+| **B1.2** | Implementação de Antena (Decisão: Antena Drone vs. Direcional Down-looking) | Nov/26 | B1.1 | Antena instalada e validada. |
+
+#### 📶 EPIC B2 — Firmware e Protocolo
+
+| ID | Tarefa | Janela | Depende | Critério de Sucesso |
+|---|---|---|---|---|
+| **B2.1** | ArduPilot companion | Dez/26 | B1.3 | Rodando. |
+| **B2.2** | Bridge MAVLink↔LoRa | Jan/27 | B2.1 | Conexão OK. |
+| **B2.3** | Comandos missão | Jan/27 | B2.2 | Executam corretamente. |
+| **B2.4** | Heartbeat Drone↔Solo | Jan/27 | B2.2 | Detecção <5s. |
+
+#### 🧭 EPIC B3 — Lógica de Missão
+
+| ID | Tarefa | Janela | Depende | Critério de Sucesso |
+|---|---|---|---|---|
+| **B3.1** | Alvo→centro grid | Fev/27 | B2.3 | Correto. |
+| **B3.2** | Gerador waypoints NxN | Fev/27 | B3.1 | Grade gerada. |
+| **B3.3** | Voo autônomo GUIDED | Fev/27 | B3.2 | Segue grade. |
+| **B3.4** | Trigger câmera GPIO | Fev/27 | B3.3 | Foto por vértice. |
+| **B3.5** | Metadados+RSSI | Mar/27 | B3.4 | Salvos corretamente. |
+| **B3.6** | Fail-safe RTL | Mar/27 | B3.3 | Retorno automático. |
+
+#### 🖥️ EPIC B4 — Solo e WebUI
+
+| ID | Tarefa | Janela | Depende | Critério de Sucesso |
+|---|---|---|---|---|
+| **B4.1** | Gateway pymavlink LoRa→CSV | Jan/27 | B2.2 | Decodifica corretamente. |
+| **B4.2** | Mapa de calor RSSI | Fev/27 | B4.1 | Tempo real. |
+| **B4.3** | UI comandos missão | Fev/27 | B4.1 | Funcional. |
+
+#### 🧪 EPIC B5 — V&V do Drone
+
+| ID | Tarefa | Janela | Depende | Critério de Sucesso |
+|---|---|---|---|---|
+| **B5.1** | Testes bancada | Mar/27 | B1–B4 | Integrados OK. |
+| **B5.2** | Voo manual assistido | Abr/27 | B5.1 | Estável. |
+| **B5.3** | Voo grid autônomo | Mai/27 | B5.2 | Executou com fotos. |
+| **B5.4** | Integrado satélite→drone→solo | Mai/27 | B5.3,A4.8 | 3 nós visíveis. |
+| **B5.5** | Freeze drone | Mai/27 | B5.4 | Congelado. |
+
+### 🎬 Track C — Produção, Divulgação e Documentação (pós-freeze)
+
+#### 📄 EPIC C1 — Mission Report v2 (Quest 4)
+
+| ID | Tarefa | Janela | Depende | Critério de Sucesso |
+|---|---|---|---|---|
+| **C1.1** | Matriz de gaps vs auditoria | Nov/26 | A4.4 | Todos itens mapeados. |
+| **C1.2** | Seção análise de materiais | Dez/26 | A3.6 | Justificativas completas. |
+| **C1.3** | Expandir Conclusions + Future Work | Fev/27 | C1.1 | Seções completas. |
+| **C1.4** | Gestão/time + organograma | Jan/27 | A5.2 | Documentado. |
+| **C1.5** | Atualizar figuras (dashboards, mapa trajetória) | Mar/27 | A4.8 | Imagens em inglês e consistentes. |
+| **C1.6** | Unificar tabelas + formatação | Abr/27 | C1.5 | Padrão uniforme. |
+| **C1.7** | Mission Report v2 (Draft Jun/ Final Jul) | Jun–Jul/27 | A4.10, S2 | Cobertura balanceada (todo satélite). |
+
+#### 🎨 EPIC C2 — Mission Patch & Identidade Visual (Quest 2)
+
+| ID | Tarefa | Janela | Depende | Critério de Sucesso |
+|---|---|---|---|---|
+| **C2.1** | Brief (objetivos/audiência) | Nov/26 | - | Aprovado. |
+| **C2.2** | Iterações + validação não-membros | Dez/26–Fev/27 | C2.1 | Feedback incorporado. |
+| **C2.3** | Variantes + exports (SVG/PNG/AI) | Mar/27 | C2.2 | Assets em alta resolução. |
+| **C2.4** | Mockups (patch/camisa/backplate) | Abr/27 | C2.3 | Prontos para produção. |
+
+#### 🎥 EPIC C3 — Pitch Video
+
+| ID | Tarefa | Janela | Depende | Critério de Sucesso |
+|---|---|---|---|---|
+| **C3.1** | Roteiro PT (com legenda EN no vídeo) | Abr/27 | A3.9 | Roteiro aprovado. |
+| **C3.2** | Gravação/edição | Jun/27 | C3.1 | Vídeo edit whatever. |
+| **C3.3** | Versão final | Jul/27 | C3.2 | Entregue. |
+
+#### 🛠️ EPIC C6 — Frames 1P (Merch)
+
+| ID | Tarefa | Janela | Depende | Critério de Sucesso |
+|---|---|---|---|---|
+| **C6.1** | Planejamento de Lote (Baseado no frame oficial) | Out/26 | A3.1 | Quantidade e custos definidos. |
+| **C6.2** | Custeio unitário x preço venda | Dez/26 | C6.1 | Viabilidade financeira. |
+| **C6.3** | Produção de Lote Merch (Usinagem IPRJ) | Dez/26 | A3.4 | Lote fabricado conforme design oficial. |
+| **C6.4** | QA + embalagem | Jan/27 | C6.3 | Checklist aprovado. |
+
+---
+
+### ⏪ Cronograma Reverso (a partir de Set/2027)
+
+- **Set/2027** — LASC 2027: lançamento.
+- **Ago/2027** — Logística de Viagem.
+- **Jul/2027** — Finalização do Mission Report v2.
+- **Jun/2027** — Mission Report v2 e correções pós-LRR (C1.7, A4.10).
+- **Mai/2027** — Qualificação concluída, LRR e freeze do Drone (A4.9, B5.5).
+- **Abr/2027** — Qualificação V&V (vibração/térmico/choque).
+- **Mar/2027** — **Construction Complete + Design Freeze** (A1.11, A2.8, A3.9).
+- **Fev/2027** — Integração + testes desenvolvimento (A1.10, A2.7, A3.7–A3.8, B3).
+- **Jan/27** — Firmware core + integração (A1.9, A2.4–A2.6, B1–B4).
+- **Dez/26** — Componentes/Alpha, drivers, compliance/V&V (A0.3–A0.6, A1.7–A1.8, A2.3, A3.4, A4.3–A4.4) e Produção de Lote Merch (C6.3).
+- **Nov/26** — Biblioteca compartilhada, drivers, aquisições (A0.1–A0.3, A1.3–A1.6, A2.2, A3.2–A3.3).
+- **Out/26** — Setup, design, compliance, refactor plan (A1.1–A1.2, A2.1, A3.1–A3.2, A5.1). *Re-basear: A1.1 passou para Dez/26 (S3).*
+
+---
+
+### ⚠️ Matriz de Riscos e Contingência
+
+| Risco | Impacto | Mitigação | Plano de Contingência |
+|---|---|---|---|
+| **Atraso migração ESP-IDF** | Médio | Componente `sensor_lsm6ds3` + issues #7–#12 já reduzem o risco; setup antecipado | Reduzir escopo de sensores; congelar firmware mínimo (Helike I não é fallback viável: hardware mudou) |
+| **Drift entre `dev-libraries` e produtos** | Médio | Submódulo pinado + CI canário | Atualizar submódulo em janela controlada |
+| **Atraso construção (não fechar Mar)** | Crítico | Compras Nov, usinagem Dez | Reduzir escopo / voar frame mínimo (Helike I não é fallback: EOL e hardware diferente) |
+| **Falha link LoRa** | Médio | sync_word/SF adaptativo, taxas distintas | Reduzir grid ou beacons manuais |
+| **Lead-time materiais (usinagem IPRJ)** | Médio | Alugar janela Dez, cotação antecipada | Substituir por similar local |
+| **Lead-time produção gráfica/merch** | Baixo–Med | Cotação Nov/Dez, buffer Jul | Produzir menor lote ou postergar |
+| **Qualificação falha pós-freeze** | Alto | Buffer Abr–Mai p/ retrabalho | Correções pontuais + reteste |
+| **Reprovação LRR** | Crítico | Mock LRR Mai (A4.9/A7.5) | Força-tarefa p/ correções |
+| **Capacidade insuficiente / sobreposição de papéis** | Alto | S1 (orçamento de capacidade) + redistribuir papéis antes do Kickoff | Sequenciar: satélite primeiro, drone pós-freeze |
+| **Prazo oficial do Mission Report anterior ao previsto** | Alto | D4: edição não anunciada; planejar com cenário antecipado e revisar quando sair | Antecipar C1.1–C1.6 e congelar texto de V&V em Mai/27 |
