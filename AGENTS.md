@@ -123,7 +123,8 @@ e consomem `dev-libraries` por **submódulo pinado**.
 | C — Produção/Docs | C1 Mission Report v2, C2 mission patch, C3 pitch video, C6 frames 1P | #23–#26 |
 | S — Gestão | capacidade, PUs, apresentação, confirmação de requisitos | #27 |
 
-As tarefas (`A0.1`…`S5`) estão como **checklists dentro de cada EPIC**.
+As tarefas (`A0.1`…`S5`) são **sub-issues dos EPICs #12–#27**; o corpo do EPIC
+mantém um índice com links. O status vive nas sub-issues/board.
 Detalhes, dependências e critérios de sucesso: `docs/planning/pontos_do_setor.md`.
 
 ---
@@ -326,10 +327,12 @@ feature exige justificativa, atualização dos docs de planejamento e novo teste
 1. `docs/planning/pontos_do_setor.md` — decisões, EPICs, tarefas, riscos, cronograma.
 2. `docs/planning/Gantt-*.md` e `Fluxograma-Tarefas.md` — datas, dependências, caminho crítico.
 3. **GitHub Project #1** — execução (status, prioridade, alvo).
-4. **Issues #12–#27** — escopo e critérios de sucesso por EPIC.
-5. `docs/planning/conversa_google_AI_keypoints.md` — referência técnica de airtime/MAVLink.
+4. **Issues #12–#27** — EPICs (escopo e critério de sucesso).
+5. **Sub-issues dos EPICs** — tarefas `A0.1`…`S5` (status e evidência).
+6. `docs/planning/conversa_google_AI_keypoints.md` — referência técnica de airtime/MAVLink.
 
-Se docs e board divergirem, **o doc de planejamento vence** até ser atualizado.
+Se escopo/datas do doc e o board divergirem, **o doc de planejamento vence**
+até ser atualizado; o status de execução vive nas sub-issues/board.
 
 ### 6.2 GitHub Project
 
@@ -337,26 +340,28 @@ Se docs e board divergirem, **o doc de planejamento vence** até ser atualizado.
 - Linkado ao repositório `Serra-Rocketry/satellite`.
 - **Campos:** `Status` (Todo / In Progress / Blocked / Done), `Track` (A0–A5/B/C/S),
   `Priority` (Alta/Média/Baixa), `Target date`.
-- **Views:** `Tabela (Track)`, `Board (Status)`, `Roadmap (Target date)`.
+- **Views:** `Tabela (Track)`, `Board (Status)`, `Roadmap (Target date)`,
+  `Tarefas (Status)` e `Tarefas (Roadmap)` (filtro `label:task`).
 - Ao começar uma tarefa: `Status = In Progress`.
 - Ao travar: `Status = Blocked` + comentário na issue com o bloqueio e o responsável.
-- Ao concluir: `Status = Done` e marcar o checklist correspondente na issue.
+- Ao concluir: `Status = Done` na sub-issue e fechar a issue.
 
 ### 6.3 Issues, labels e milestones
 
 - 16 EPICs (#12–#27), conforme a tabela em §2.4.
-- Labels: `epic` e `track:A0`…`track:S`.
+- Labels: `epic` (EPIC), `task` (sub-issue) e `track:A0`…`track:S`.
 - Milestones do repositório: Alpha, Beta, Integration, Design Freeze,
   Qualificação V&V, LRR, Mission Report.
-- Tarefas: checklists dentro do EPIC. Se precisar de granularidade no board,
-  converter em sub-issues mantendo o vínculo com o EPIC.
+- Tarefas: sub-issues dos EPICs (#12–#27), com `Target date`, `Track` e
+  `Priority`. O corpo do EPIC mantém um índice com links; o status vive nas
+  sub-issues/board.
 - Toda issue/PR deve declarar: objetivo, critério de sucesso, dependências e
   evidência esperada.
 
 ### 6.4 Fluxo de trabalho
 
 ```
-Issue (#12–#27)
+Issue (#12–#27 ou sub-issue)
   → branch feature/<tema> a partir de dev
   → commits convencionais
   → PR para dev (revisão §5)
@@ -374,7 +379,8 @@ Issue (#12–#27)
 milestone/track definidos, responsável.
 
 **Done (tarefa):** código revisado e merged; testes/evidência anexados;
-docs/CHANGELOG atualizados; checklist do EPIC marcado; board em `Done`.
+docs/CHANGELOG atualizados; sub-issue fechada e índice do EPIC atualizado;
+board em `Done`.
 
 ### 6.6 Cadência
 

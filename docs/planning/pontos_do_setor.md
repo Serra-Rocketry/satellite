@@ -141,6 +141,11 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 > 3. **Construção 100% pronta em Mar/2027** → **Design Freeze** em **31/03/2027**. Testes de qualificação pós-freeze sobre a unidade de voo.
 > 4. **Após Mar/2027** restam apenas entregáveis de produção/divulgação/documentação: mission report v2, mission patch, pitch video e frames 1P.
 
+> **Execução (02/12/2026):** as tarefas `A0.1`…`S5` foram convertidas em
+> sub-issues dos EPICs #12–#27, com `Target date`, `Track` e `Priority` no
+> Project #1. As tabelas abaixo continuam sendo a fonte de escopo, datas e
+> critérios; o status de execução vive nas sub-issues/board.
+
 ### Marcos (Milestones)
 
 | Data | Marco | Objetivo | Depende de |
