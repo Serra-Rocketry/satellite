@@ -7,12 +7,13 @@ Repositório do subsistema de satélite da Serra Rocketry.
 | Missão | Status | Referência |
 |---|---|---|
 | SR-Coutinho (#261) | EOL | branch `sr-coutinho` · tag `sr-coutinho/eol` |
-| Helike I (#213) | EOL | branch `dev-2026` · tag `helike-i/eol` / `v2.0.0` |
-| Helike II | Em desenvolvimento | branch `main` |
+| Helike I (#213) | EOL | branch `helike-i` · tag `helike-i/eol` / `v2.0.0` |
+| Helike II | Em desenvolvimento | branch `dev` → `main` |
 
 A `main` foi reiniciada para o **Helike II** (firmware novo em ESP-IDF/FreeRTOS,
 consumindo os componentes do `dev-libraries`). O código do Helike I permanece
-congelado em `dev-2026` / tag `helike-i/eol`.
+congelado em `helike-i` / tag `helike-i/eol`. O desenvolvimento do Helike II
+acontece na branch `dev`, integrada na `main`.
 
 ## Documentação
 
