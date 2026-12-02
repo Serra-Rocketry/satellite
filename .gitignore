@@ -1,0 +1,28 @@
+# PlatformIO / ESP-IDF
+.pio/
+.pioenvs/
+.piolibdeps/
+compile_commands.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.cache/
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+
+# Node
+node_modules/
+package-lock.json
+bun.lock
+
+# Editores e histórico local
+.vscode/
+.idea/
+.history/
+
+# Sistema
+.DS_Store
