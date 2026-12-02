@@ -1,5 +1,8 @@
 # Helike — PocketQube Mission (#213 - LASC 2026)
 
+> **Status: EOL (fim de vida).** Missão Helike I encerrada e congelada na tag
+> `helike-i/eol` / `v2.0.0`. O desenvolvimento do Helike II acontece na branch `main`.
+
 [![Build](https://img.shields.io/badge/build-passing-brightgreen)](.)
 [![License](https://img.shields.io/badge/license-MIT-blue)](.)
 [![Platform](https://img.shields.io/badge/platform-ESP32--C3-orange)](.)

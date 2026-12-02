@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.0.0] - 2026-12-01
 
 ### Added
 
@@ -16,14 +16,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/flowchart.md` — Mermaid system flowcharts
 - `docs/README.md` — documentation index
 - `CHANGELOG.md` — project changelog following Keep a Changelog
+- `LICENSE` (MIT)
 
 ### Changed
 
 - All Doxygen comments translated from Portuguese to English
 - `README.md` fully translated to English with restructured content
 - AGENTS.md conventions updated to English documentation standard
+- **Helike I marked as EOL**; development frozen for the Helike II rewrite
 
-## [1.1.0] - 2026-XX-XX
+### Removed
+
+- Mission report and ENMC article artifacts removed from the repository
+
+## [1.1.0] - 2026-09-04
 
 ### Added
 
@@ -54,5 +60,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Wing analysis study (extras/wing-analysis/)
 - Architecture Decision Records (docs/adr/)
 
-[Unreleased]: https://github.com/team100/satellite/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/team100/satellite/releases/tag/v1.0.0
+[Unreleased]: https://github.com/Serra-Rocketry/satellite/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/Serra-Rocketry/satellite/releases/tag/v2.0.0
+[1.1.0]: https://github.com/Serra-Rocketry/satellite/releases/tag/v1.1.0
+[1.0.0]: https://github.com/Serra-Rocketry/satellite/releases/tag/v1.0.0

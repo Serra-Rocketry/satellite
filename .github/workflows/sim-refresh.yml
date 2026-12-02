@@ -12,17 +12,7 @@ name: Refresh Helike Landing Page
 # (para re-rodar manualmente).
 
 on:
-  schedule:
-    # A cada 6h, nos ciclos GFS: 00:30, 06:30, 12:30, 18:30 UTC
-    # (GFS libera ~3h:30min apos cada synoptic hour)
-    - cron: '30 0,6,12,18 * * *'
-  push:
-    paths:
-      - 'extras/wing-analysis/scripts/export_landing_data.py'
-      - 'extras/wing-analysis/src/**'
-      - 'extras/wing-analysis/notebooks/**'
-      - 'docs/landing/index.html'
-      - '.github/workflows/sim-refresh.yml'
+  # EOL do Helike I: refresh automatico desativado. Apenas execucao manual.
   workflow_dispatch:
 
 # Sem conflito: este workflow faz commit direto no branch do PR/push,
