@@ -1,0 +1,108 @@
+---
+# OpenCode configuration — Helike II (LASC 2027)
+# Metadata das skills e workflows do projeto.
+
+project:
+  name: Helike II
+  version: v2.0-dev
+  team: Serra Rocketry — Payload
+  repository: Serra-Rocketry/satellite
+  competition: LASC 2027
+  description: Satélite ESP32-S3 com ESP-IDF/FreeRTOS, MAVLink 2 sobre LoRa e drone S&F como missão secundária.
+
+skills:
+  - id: embedded-architect
+    name: Embedded Systems Architect
+    description: Arquitetura ESP32-S3/FreeRTOS, modelo de tarefas e orçamento de recursos.
+    path: skills/embedded-architect/SKILL.md
+    priority: 1
+    tags: [architecture, freertos, esp32-s3, safety-critical]
+
+  - id: firmware-developer
+    name: Firmware Developer
+    description: C/C++ ESP-IDF, FreeRTOS, drivers via dev-libraries e protocolos embarcados.
+    path: skills/firmware-developer/SKILL.md
+    priority: 2
+    tags: [firmware, c, cpp, esp-idf, esp32-s3, sensors]
+
+  - id: code-reviewer
+    name: Code Reviewer (Safety & Quality)
+    description: Review safety-critical, concorrência FreeRTOS, memória e timing.
+    path: skills/code-reviewer/SKILL.md
+    priority: 3
+    tags: [review, safety, concurrency, quality-assurance]
+
+  - id: test-engineer
+    name: Test Engineer
+    description: Testes de host/componente ESP-IDF, HIL, simulação e V&V.
+    path: skills/test-engineer/SKILL.md
+    priority: 2
+    tags: [testing, validation, hil, unity, vv]
+
+  - id: documentation-specialist
+    name: Documentation Specialist
+    description: README, CHANGELOG, ADRs, protocolo e diagramas Mermaid.
+    path: skills/documentation-specialist/SKILL.md
+    priority: 3
+    tags: [documentation, adr, doxygen, mermaid]
+
+  - id: receiver-lora
+    name: LoRa Receiver Specialist
+    description: Receptor de solo, MAVLink 2 sobre LoRa, RSSI e gateway serial.
+    path: skills/receiver-lora/SKILL.md
+    priority: 2
+    tags: [lora, mavlink, ground-station, telemetry]
+
+workflows:
+  new-feature:
+    name: Nova feature
+    steps:
+      - { skill: embedded-architect, action: plan }
+      - { skill: firmware-developer, action: implement }
+      - { skill: test-engineer, action: test }
+      - { skill: documentation-specialist, action: document }
+      - { skill: code-reviewer, action: review }
+      - { skill: embedded-architect, action: validate }
+
+  bug-fix:
+    name: Bug fix
+    steps:
+      - { skill: firmware-developer, action: diagnose-and-fix }
+      - { skill: test-engineer, action: validate }
+      - { skill: code-reviewer, action: review }
+      - { skill: documentation-specialist, action: changelog }
+
+  refactoring:
+    name: Refatoração arquitetural
+    steps:
+      - { skill: embedded-architect, action: adr }
+      - { skill: firmware-developer, action: refactor }
+      - { skill: test-engineer, action: regression }
+      - { skill: code-reviewer, action: multi-layer-review }
+      - { skill: documentation-specialist, action: docs }
+
+technologies:
+  hardware:
+    - ESP32-S3 (S3FH4R2)
+    - RFM95W (915 MHz)
+    - NEO-M8N
+    - BME280
+    - BMP280/BMP390
+    - ICM20602
+    - MicroSD
+  language: [c, cpp]
+  framework: [esp-idf, freertos]
+  communication: [mavlink2, lora]
+  storage: [microsd, littlefs]
+  testing: [unity, pytest-embedded, python]
+
+documentation:
+  agents: ../AGENTS.md
+  planning: ../docs/planning/README.md
+  decisions: ../docs/planning/pontos_do_setor.md
+  team: ./TEAM.md
+  skills_index: ./SKILLS_INDEX.md
+
+version: "2.0"
+last_updated: "2026-12-02"
+status: active

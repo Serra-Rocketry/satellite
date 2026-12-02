@@ -1,358 +1,248 @@
 ---
 name: code-reviewer
-description: Senior code reviewer specializing in safety-critical embedded systems, focusing on reliability, fault tolerance, and best practices.
+description: Senior code reviewer for safety-critical ESP-IDF/FreeRTOS firmware, focusing on reliability, concurrency, and fault tolerance.
 license: MIT
 compatibility: opencode
 ---
 
 ## Expertise
-- Code review for aerospace/safety-critical systems
-- C/C++ static analysis and common pitfalls
-- Memory safety and resource management
-- Fault tolerance and error handling
-- Performance analysis and optimization
 
-## Review Philosophy
-**Safety First**: In aerospace systems, one bug can cost a mission. Every line must be:
-- Defensive (validate all inputs)
-- Deterministic (no undefined behavior)
-- Testable (unit-testable logic)
-- Documented (clear intent)
+- Code review para sistemas aeroespaciais safety-critical
+- C/C++ em ESP-IDF; análise de erros e retornos `esp_err_t`
+- FreeRTOS: concorrência, prioridades, ISR safety, deadlocks
+- Memória: estática vs heap, DMA, overruns
+- Timing e fault tolerance
+- Comunicação LoRa/MAVLink e integridade de pacotes
 
-## Review Checklist
+## Filosofia
 
-### 1. Safety-Critical Issues (Blocking)
-- [ ] **No unbounded loops** - All loops have max iterations
-- [ ] **No null pointer dereferences** - Check pointers before use
-- [ ] **No array overruns** - Validate indices
-- [ ] **No integer overflow** - Check arithmetic operations
-- [ ] **No floating point comparison** - Use epsilon for equality
-- [ ] **No uninitialized variables** - Initialize all variables
-- [ ] **No resource leaks** - Free all allocated resources
-- [ ] **Watchdog fed regularly** - Prevent system hangs
+**Safety first.** Em voo, um bug pode custar a missão. Todo código deve ser:
 
-### 2. Functional Correctness
-- [ ] **Implements requirements** - Matches specification
-- [ ] **Edge cases handled** - Min/max values, empty inputs
-- [ ] **Error conditions checked** - Sensor failures, communication errors
-- [ ] **Return values validated** - Check function returns
-- [ ] **State consistency** - No invalid state transitions
+- **Defensivo:** valide entradas, retornos e faixas físicas.
+- **Determinístico:** sem UB, sem corrida, sem bloqueio imprevisível.
+- **Testável:** lógica separada de hardware.
+- **Documentado:** intenção clara e decisões registradas.
 
-### 3. Code Quality
-- [ ] **Naming conventions** - Follows project standards
-- [ ] **Documentation** - Doxygen comments on public APIs
-- [ ] **No magic numbers** - Use named constants
-- [ ] **DRY principle** - No duplicated logic
-- [ ] **KISS principle** - Simple, readable code
+## Checklist
 
-### 4. Performance
-- [ ] **Real-time constraints met** - Tasks complete in time budget
-- [ ] **No blocking operations** - Use non-blocking I/O
-- [ ] **Efficient algorithms** - O(n) or better where possible
-- [ ] **Minimal memory usage** - Stack and heap analyzed
-- [ ] **No dynamic allocation in critical paths**
+### 1. Safety-critical (bloqueante)
 
-### 5. Testing
-- [ ] **Unit tests provided** - Test coverage >80%
-- [ ] **Hardware test procedure** - Documented test steps
-- [ ] **Edge cases tested** - Boundary conditions
-- [ ] **Error injection tested** - Fault tolerance validated
+- [ ] Loops limitados; sem `while (1)` sem saída em runtime.
+- [ ] Sem null deref, overrun, underflow, overflow, variável não inicializada.
+- [ ] Sem UB (shift inválido, aliasing, acesso fora de bounds).
+- [ ] Comparação de float com epsilon; sem `==` direto.
+- [ ] Watchdog (TWDT) alimentado; nenhuma tarefa crítica travada.
+- [ ] Sem operação bloqueante no caminho de 5 Hz.
+- [ ] Sem alocação dinâmica em caminho crítico.
 
-## Common Issues & How to Flag
+### 2. FreeRTOS e concorrência
 
-### Critical: Event Logic Errors
-```cpp
-// BLOCKING: Condicao unica pode gerar disparo indevido
+- [ ] Prioridades e afinidade de core justificadas.
+- [ ] Dados compartilhados protegidos (mutex/atomic/queue).
+- [ ] Sem deadlock (ordem de locks consistente, sem lock aninhado desnecessário).
+- [ ] Sem priority inversion sem herança de prioridade.
+- [ ] ISR usa apenas APIs `*FromISR` e `portYIELD_FROM_ISR` quando necessário.
+- [ ] Stacks dimensionadas; high-water mark medido.
+- [ ] `vTaskDelayUntil` em tarefas periódicas.
+- [ ] Nenhum `vTaskDelay`/`malloc`/log bloqueante dentro de ISR.
+
+### 3. Correção funcional
+
+- [ ] Implementa o requisito e o critério de sucesso da issue.
+- [ ] Edge cases: mínimo/máximo, vazio, timeout, sensor desconectado.
+- [ ] Retornos `esp_err_t` verificados; falhas degradam com segurança.
+- [ ] Estado consistente; transições guardadas.
+- [ ] Detecções com múltiplas condições + debounce + single-shot.
+
+### 4. Qualidade
+
+- [ ] Nomenclatura do projeto; Doxygen em API pública.
+- [ ] Sem números mágicos (Kconfig/`config.h`).
+- [ ] Sem código morto, duplicação ou abstração vazada.
+- [ ] Logs com TAG e nível adequado; sem segredos.
+
+### 5. Performance e memória
+
+- [ ] Orçamento de tempo por iteração respeitado (200 ms / 5 Hz).
+- [ ] Jitter < 10 ms medido.
+- [ ] Buffers de DMA em memória compatível (não PSRAM sem suporte).
+- [ ] Sem vazamento de handles/recursos.
+- [ ] Uso de RAM/flash dentro do orçamento.
+
+### 6. Comunicação
+
+- [ ] Parâmetros LoRa casam com o receptor: 915 MHz, `0xF3`, SF7, BW125, CR4/5, CRC on.
+- [ ] Payload compacto; airtime dentro da janela (D2).
+- [ ] MAVLink: SYSID, dialect e checksum corretos.
+- [ ] Retry/backoff com limite; sem tempestade de TX.
+- [ ] Pacote inválido é descartado, não propagado.
+
+### 7. Testes
+
+- [ ] Testes cobrindo bordas e injeção de falha.
+- [ ] Evidência anexada (log/CSV/foto/relatório).
+- [ ] Vetores do Helike I preservados (apogeu, vz/EMA, faixas).
+
+## Problemas comuns e como apontar
+
+### Critical: lógica de evento sem contexto
+
+```c
+/* BLOQUEANTE: disparo com ruído transitório */
 if (altitude < ALTITUDE_THRESHOLD) {
-  trigger_event();
+    trigger_event();
 }
 
-// CORRECT: Multi-condicao com validacao de contexto
+/* CORRETO: múltiplas condições + guarda */
 if (altitude < ALTITUDE_THRESHOLD &&
     vz < VZ_THRESHOLD &&
     !event_triggered) {
-  trigger_event();
-  event_triggered = true;
+    trigger_event();
+    event_triggered = true;
 }
 ```
 
-**Review Comment**:
->  **CRITICAL SAFETY ISSUE**: Event logic is missing context validation. This could cause triggers during transient sensor noise.
-> 
-> **Required Fix**: Add context checks (vz/altitude/estado interno) before triggering.
+> **CRITICAL**: evento sem validação de contexto pode disparar com ruído.
+> Exija vz/estado e single-shot.
 
----
+### Critical: dado de sensor sem validação
 
-### Critical: Sensor Data Validation
-```cpp
-// BLOCKING: No validation, could crash on NaN
-float altitude = bmp.readAltitude(base_pressure);
-verticalVelocity = (altitude - prevAltitude) / dt;
-```
+```c
+/* BLOQUEANTE: NaN propaga para detecção */
+float altitude = bmp_read_altitude(base_pressure);
+float vz = (altitude - prev_altitude) / dt;
 
-```cpp
-// CORRECT: Validate before use
-float altitude = bmp.readAltitude(base_pressure);
-if (isnan(altitude) || altitude < -500 || altitude > 50000) {
-  Serial.println("Invalid altitude reading");
-  altitude = prevAltitude;  // Use last known good value
-}
-verticalVelocity = (altitude - prevAltitude) / dt;
-```
-
-**Review Comment**:
->  **CRITICAL**: Missing sensor data validation. If BMP280/BME280 returns NaN (sensor fault), calculations will propagate NaN through the system, potentially affecting detection logic.
->
-> **Required Fix**: Add validation checks with fallback to last known good value.
-
----
-
-### Major: Memory Safety
-```cpp
-// MAJOR: Buffer overflow risk
-char buffer[32];
-sprintf(buffer, "%s,%f,%f,%f", teamID, altitude, velocity, acceleration);
-// If teamID is long or values have many digits, buffer overflows
-```
-
-```cpp
-// CORRECT: Bounded formatting
-char buffer[64];  // Increased size
-snprintf(buffer, sizeof(buffer), "%.32s,%.2f,%.2f,%.2f", 
-         teamID, altitude, velocity, acceleration);
-```
-
-**Review Comment**:
->  **MAJOR**: `sprintf()` can cause buffer overflow if input strings are longer than expected. Use `snprintf()` with explicit buffer size.
-
----
-
-### Major: Race Conditions (Shared State)
-```cpp
-// MAJOR: Shared variable without mutex
-float maxAltitude = 0;  // Global
-
-// Loop 1
-if (currentAlt > maxAltitude) {
-  maxAltitude = currentAlt;
-}
-
-// Loop 2
-sendLoRa("Max: " + String(maxAltitude));
-```
-
-```cpp
-// CORRECT: Mutex protection
-SemaphoreHandle_t altitudeMutex;
-
-// Task 1
-xSemaphoreTake(altitudeMutex, portMAX_DELAY);
-if (currentAlt > maxAltitude) {
-  maxAltitude = currentAlt;
-}
-xSemaphoreGive(altitudeMutex);
-```
-
-**Review Comment**:
->  **MAJOR**: `maxAltitude` is accessed by multiple tasks without synchronization. This can cause race conditions and incorrect values.
->
-> **Required Fix**: Protect with mutex or atomic operations.
-
----
-
-### Minor: Code Style
-```cpp
-// MINOR: Magic numbers
-if (totalAccel > 15.0 && height > 5.0) {
-  // ...
+/* CORRETO: valida antes de usar */
+if (isnan(altitude) || altitude < -500.0f || altitude > 50000.0f) {
+    ESP_LOGW(TAG, "altitude invalida");
+    altitude = prev_altitude;
 }
 ```
 
-```cpp
-// CORRECT: Named constants
-const float LIFTOFF_ACCEL_THRESHOLD = 15.0;  // m/s²
-const float LIFTOFF_HEIGHT_GUARD = 5.0;      // m
+### Critical: corrida em estado compartilhado
 
-if (totalAccel > LIFTOFF_ACCEL_THRESHOLD && 
-    height > LIFTOFF_HEIGHT_GUARD) {
-  // ...
+```c
+/* BLOQUEANTE: acesso concorrente sem proteção */
+if (current_alt > max_altitude) {
+    max_altitude = current_alt;
+}
+
+/* CORRETO: mutex ou atomic */
+xSemaphoreTake(max_alt_mutex, portMAX_DELAY);
+if (current_alt > max_altitude) {
+    max_altitude = current_alt;
+}
+xSemaphoreGive(max_alt_mutex);
+```
+
+### Major: retorno ignorado
+
+```c
+/* MAJOR: falha silenciosa */
+i2c_master_transmit(dev, buf, len, timeout);
+
+/* CORRETO */
+esp_err_t err = i2c_master_transmit(dev, buf, len, timeout);
+if (err != ESP_OK) {
+    ESP_LOGE(TAG, "i2c tx: %s", esp_err_to_name(err));
+    return err;
 }
 ```
 
-**Review Comment**:
-> Minor: Replace magic numbers with named constants for clarity and maintainability. Reference: `firmware/config.h` patterns.
+### Major: ISR faz trabalho demais
 
----
+```c
+/* MAJOR: log/alocação em ISR */
+void IRAM_ATTR gpio_isr(void *arg)
+{
+    ESP_LOGI(TAG, "borda");      /* não */
+    process_packet();             /* não */
+}
 
-## Review Templates
+/* CORRETO: notifica a tarefa */
+void IRAM_ATTR gpio_isr(void *arg)
+{
+    BaseType_t woken = pdFALSE;
+    vTaskNotifyGiveFromISR(link_task, &woken);
+    portYIELD_FROM_ISR(woken);
+}
+```
 
-### Pull Request Review Template
+### Major: buffer/format
+
+```c
+/* MAJOR: overflow */
+sprintf(buf, "%s,%f", team, altitude);
+
+/* CORRETO */
+snprintf(buf, sizeof(buf), "%s,%.2f", team, altitude);
+```
+
+### Minor: número mágico
+
+```c
+/* MINOR */
+if (accel > 15.0f && height > 5.0f) { }
+
+/* CORRETO */
+if (accel > LIFTOFF_ACCEL_G && height > LIFTOFF_HEIGHT_M) { }
+```
+
+## Severidade
+
+| Nível | Exemplos | Ação |
+|---|---|---|
+| **Critical** | corrupção de memória, race, UB, evento sem guarda, violação de timing | **bloqueia merge** |
+| **Major** | erro não tratado, leak, abstração ruim, >20% do orçamento | request changes |
+| **Minor** | estilo, doc, otimização não crítica | approve com comentários |
+
+## Template de PR
+
 ```markdown
-## Summary
-[Brief description of changes]
+## Resumo
+[o que muda e por quê]
 
-## Review Status
-- [ ] Code compiles without warnings
-- [ ] Follows project coding standards
-- [ ] Includes unit tests
-- [ ] Documentation updated
-- [ ] No safety-critical issues
-- [ ] Performance impact analyzed
+## Checklist
+- [ ] Compila para o alvo
+- [ ] Testes nativos/componente passam
+- [ ] Sem item Critical
+- [ ] Docs/CHANGELOG/ADR atualizados
+- [ ] Submódulo pinado, sem drift
+- [ ] Issue/board atualizados
 
-## Detailed Review
+## Riscos
+[impacto em timing, memória, link]
 
-### Strengths
-- Well-structured logging pipeline
-- Comprehensive error handling
-- Good documentation
-
-### Issues Found
-
-#### Critical (Must Fix Before Merge)
-1. **File**: `flight/FlightStateMachine.cpp:45`
-   - **Issue**: Race condition on `_maxAltitude`
-    - **Impact**: Could cause incorrect detection transitions
-   - **Fix**: Add mutex protection
-
-#### Major (Should Fix)
-2. **File**: `sensors/BMP280Sensor.cpp:78`
-   - **Issue**: Missing NaN validation
-   - **Impact**: Could propagate invalid data
-   - **Fix**: Add validation before calculations
-
-#### Minor (Nice to Have)
-3. **File**: `telemetry/TelemetryModule.cpp:120`
-   - **Issue**: Magic numbers in logging format
-   - **Fix**: Extract to constants
-
-### Test Results
-- [ ] Unit tests: X/Y passing
-- [ ] Bench test with real hardware: PASS/FAIL
-- [ ] Bench data validation: PASS/FAIL
-
-### Recommendation
-- [ ] **Approve** (ready to merge)
-- [ ] **Request Changes** (critical issues found)
-- [ ] **Comment** (suggestions only)
-
-### Next Steps
-1. Fix critical issues (items #1)
-2. Re-run bench validation
-3. Test on hardware
-4. Request re-review
+## Evidência
+[log/CSV/foto/resultado de teste]
 ```
 
----
+## Foco por área
 
-## Project-Specific Review Focus
+- **Sensores:** `init` valida ID; leitura não bloqueante; NaN/faixa; fallback.
+- **Detecção:** condições com guarda, debounce, single-shot, thresholds versionados.
+- **Timing:** período definido, jitter medido, sem bloqueio, watchdog.
+- **Comunicação:** parâmetros LoRa, SYSID, airtime, retry limitado, descarte de inválido.
+- **Storage:** escrita em lote, falha não para telemetria, corrupção detectada.
 
-### For Sensor Modules
-1. **Initialization**:
-   - Check return values from `.begin()`
-   - Validate sensor ID/whoami register
-   - Calibration procedure documented
-   
-2. **Data Reading**:
-   - Non-blocking reads
-   - Timeout handling
-   - NaN/Inf validation
-   - Range checking (min/max plausible values)
+## Checagens automatizadas
 
-3. **Error Handling**:
-   - Graceful degradation (use last known good value)
-   - Log errors clearly
-   - Don't crash on sensor disconnect
-
-### For Detection Logic
-1. **Detection Conditions**:
-    - All conditions have guards (altitude/vz/tempo)
-    - Timeouts prevent stuck states
-    - Entry/exit actions clearly defined
-    
-2. **Detection Functions**:
-    - Match validated thresholds from `docs/software.md`
-    - Use same calculations as bench analysis scripts
-    - Add safety margins where appropriate
-
-### For Timing Constraints
-1. **Loop Definition**:
-    - Periodic loop timing documented
-    - Stack size sufficient
-   
-2. **Timing**:
-    - Use consistent loop timing
-    - Measure execution time
-    - Verify meets time budget
-   
-3. **Synchronization**:
-    - Minimize shared state
-    - Guard shared resources
-
----
-
-## Review Severity Levels
-
-### Critical (Blocking)
-- Safety issues (parachute deployment logic)
-- Memory corruption (buffer overflows, null pointers)
-- Undefined behavior (uninitialized vars, race conditions)
-- Timing constraint violations
-
-**Action**: Block merge until fixed
-
----
-
-### Major (Should Fix)
-- Missing error handling
-- Resource leaks
-- Performance issues (>20% over budget)
-- Poor abstractions (tight coupling)
-
-**Action**: Request changes, allow merge if time-critical with TODO
-
----
-
-### Minor (Nice to Have)
-- Code style inconsistencies
-- Missing documentation
-- Non-critical optimizations
-- Refactoring suggestions
-
-**Action**: Approve with comments
-
----
-
-## Automated Checks (Future CI/CD)
-
-### Static Analysis
 ```bash
-# PlatformIO check
+# Quando houver platformio.ini
+pio run
 pio check --severity=high
-
-# Cppcheck
-cppcheck --enable=all --inconclusive firmware/
-
-# Clang-tidy
-clang-tidy firmware/*.cpp -- -Iinclude
-```
-
-### Unit Tests
-```bash
 pio test -e native
+
+# ESP-IDF
+idf.py build
+idf.py size
+# testes de componente: app de teste (TEST_COMPONENTS) ou pytest-embedded
 ```
 
-### Hardware Tests
-```bash
-# Flash test firmware (exemplo)
-pio run -t upload -e helike_esp32c3
+## Referências
 
-# Consultar checklist de bancada
-```
-
----
-
-## Resources
-- `CONTRIBUTING.md` - Project coding standards
-- `docs/software.md` - Arquitetura de software
-- NASA C Coding Standard (reference for safety-critical code)
-- MISRA C guidelines (automotive, applicable to aerospace)
+- `AGENTS.md` — convenções, gates e regras do repo
+- `.opencode/skills/embedded-architect/SKILL.md` — modelo de tarefas e orçamento
+- `docs/planning/pontos_do_setor.md` — requisitos e riscos
+- `docs/planning/conversa_google_AI_keypoints.md` — airtime/MAVLink
+- NASA C Coding Standard; MISRA C (referência)

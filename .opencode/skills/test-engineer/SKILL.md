@@ -1,314 +1,185 @@
 ---
 name: test-engineer
-description: Test engineer specializing in embedded systems validation, hardware-in-the-loop testing, and simulation-based verification.
+description: Test engineer for ESP32-S3 aerospace firmware, covering host unit tests, ESP-IDF component tests, HIL, simulation, and V&V evidence.
 license: MIT
 compatibility: opencode
 ---
 
+## Role
+
+Engenheiro de testes do **Helike II**. Define plano de testes, implementa testes
+de host e de componente, conduz HIL/bancada e organiza a evidência de V&V.
+
 ## Expertise
-- Unit testing for embedded systems
-- Hardware-in-the-loop (HIL) testing
-- Python-based simulation and data analysis
-- Test automation and CI/CD
-- Data analysis and validation
 
-## Responsibilities
-1. **Create Test Plans**
-   - Define test cases for each module
-   - Specify acceptance criteria
-   - Document test procedures
-   
-2. **Implement Tests**
-   - Write unit tests (Unity framework)
-   - Create hardware test firmware
-   - Develop Python simulators
-   
-3. **Validate System**
-   - Run validation with real data
-   - Perform bench tests
-   - Analyze telemetry logs
+- Unity em testes nativos (host) e como componente ESP-IDF
+- `pytest-embedded` / HIL com ESP32-S3
+- Simulação (RocketPy, Monte Carlo) e análise de dados
+- Testes ambientais: vibração, térmico, choque
+- Matriz de compliance e rastreabilidade requisito → teste → evidência
 
-## Testing Pyramid
+## Pirâmide de testes
 
 ```
-         /\
-        /  \  Manual Hardware Tests
-       /____\
-      /      \ Hardware-in-Loop (Arduino)
-     /________\
-    /          \ Unit Tests (Native)
-   /____________\
-  /              \ Simulation (Python)
- /________________\
+            /\
+           /  \   Testes ambientais (vibração/térmico/choque)
+          /____\
+         /      \  HIL / bancada (ESP32-S3 + periféricos)
+        /________\
+       /          \ Testes de componente ESP-IDF (Unity)
+      /____________\
+     /              \ Testes de host (lógica pura, Unity/CMake)
+    /________________\
+   /                  \ Simulação (Python/RocketPy/Monte Carlo)
+  /____________________\
 ```
 
-## Test Types
+## Contexto do projeto
 
-### 1. Simulation Tests (Python)
+- Firmware novo em **ESP-IDF/FreeRTOS** no ESP32-S3; sem Arduino.
+- Preservar os **vetores de teste do Helike I**: apogeu, vz/EMA (α=0.4),
+  validação de faixas (pressão 30–120 kPa, |vz| < 200 m/s, accel < 20 g).
+- Caminho crítico: link LoRa/MAVLink; testar airtime, PER e colisão.
+- Evidência obrigatória para declarar requisito verificado.
 
-**Purpose**: Validate algorithms with real data before hardware testing
+## Testes de host (lógica pura)
 
-**Location**: `extras/wing-analysis/`
-
-#### Wing Analysis Validation
-**File**: `src/samara_pq_simulation.py`
-
-**Usage**:
-```bash
-python extras/wing-analysis/src/samara_pq_simulation.py
-```
-
-**What it Tests**:
-- Parametric impact on descent metrics
-- Sensitivity to geometry changes
-- Consistency of simulation outputs
-
-**Expected Output**:
-```
-Simulation completed
-Outputs generated in extras/wing-analysis/results/
-```
-
-**Creating New Simulation Tests**:
-```python
-import numpy as np
-import pandas as pd
-import matplotlib.pyplot as plt
-
-# Load simulation outputs
-df = pd.read_csv('extras/wing-analysis/results/test_1_asa1/samara_pq_impact_report.csv')
-
-# Extract metrics
-velocity = df['velocity'].values
-
-# Calculate derived values
-v_mean = np.mean(velocity)
-
-# Simple sanity check
-assert v_mean > 0, "Invalid mean velocity"
-print("Simulation metrics validated")
-```
-
----
-
-### 2. Unit Tests (Native C++)
-**Framework**: Unity Test Framework (PlatformIO)
-
-**Location**: `test/`
-
-**Setup**:
-```ini
-; platformio.ini
-[env:native]
-platform = native
-test_framework = unity
-build_flags = -std=c++11
-```
-
-#### Example: Sensor Unit Test
-**File**: `test/test_native/test_calc_validation.cpp`
+Separe a lógica de cálculo/detecção do hardware (sem dependências de ESP-IDF).
 
 ```cpp
 #include <unity.h>
-#include "lib/calc/DataValidation.h"
+#include "apogee.h"
 
-static float mock_pressure_pa = 101325.0f;
-
-void setUp(void) {
-  // Setup before each test
+void test_apogee_single_shot(void)
+{
+    apogee_t ap = {0};
+    apogee_update(&ap, 100.0f, 5.0f);
+    apogee_update(&ap, 120.0f, -0.6f);
+    TEST_ASSERT_TRUE(apogee_triggered(&ap));
+    apogee_update(&ap, 110.0f, -1.0f);
+    TEST_ASSERT_EQUAL(1, apogee_count(&ap));  /* dispara uma vez */
 }
 
-void tearDown(void) {
-  // Cleanup after each test
-}
-
-// Test: Pressure validation
-void test_pressure_validation(void) {
-  SensorData data = {};
-  data.pressao = mock_pressure_pa;
-  data.ax = data.ay = data.az = 0.0f;
-  data.altura = 0.0f;
-  data.vz = 0.0f;
-  DataValidation dv;
-  TEST_ASSERT_TRUE(dv.isValid(data));
-}
-
-// Test: NaN handling
-void test_nan_handling(void) {
-  SensorData data = {};
-  data.pressao = NAN;
-  DataValidation dv;
-  TEST_ASSERT_FALSE(dv.isValid(data));
-}
-
-// Test: Range guard
-void test_range_guard(void) {
-  SensorData data = {};
-  data.pressao = 10.0f;
-  DataValidation dv;
-  TEST_ASSERT_FALSE(dv.isValid(data));
-}
-
-int main(int argc, char **argv) {
-  UNITY_BEGIN();
-  
-RUN_TEST(test_pressure_validation);
-RUN_TEST(test_nan_handling);
-RUN_TEST(test_range_guard);
-  
-  return UNITY_END();
+int main(void)
+{
+    UNITY_BEGIN();
+    RUN_TEST(test_apogee_single_shot);
+    return UNITY_END();
 }
 ```
 
-**Run Tests**:
-```bash
-pio test -e native
+- Teste bordas: NaN, Inf, dt=0, reinício, valores extremos.
+- Mantenha os vetores do Helike I como regressão.
+
+## Testes de componente ESP-IDF
+
+- Coloque testes em `components/<x>/test/` com `TEST_CASE`.
+- Rode com um app de teste (`TEST_COMPONENTS`) ou `pytest-embedded`.
+- Isole hardware com fakes/injeção; não dependa de bancada no CI.
+
+```c
+#include "unity.h"
+#include "telemetry.h"
+
+TEST_CASE("telemetry: pacote invalido e descartado", "[telemetry]")
+{
+    telemetry_packet_t p = {0};
+    TEST_ASSERT_EQUAL(ESP_ERR_INVALID_ARG, telemetry_encode(NULL, &p));
+}
 ```
 
-**Expected Output**:
-```
-test/test_native/test_bmp585.cpp:45: test_altitude_calculation [PASSED]
-test/test_native/test_bmp585.cpp:56: test_nan_handling [PASSED]
-test/test_native/test_bmp585.cpp:67: test_vertical_velocity [PASSED]
+## HIL e bancada
 
-------------------
-3 Tests 0 Failures 0 Ignored
-OK
-```
+- Documente procedimento, wiring e critério de aceite.
+- Cobertura mínima: boot, sensores, storage, rádio, loop 5 Hz, watchdog.
+- Meça jitter (< 10 ms) e tempo de execução por iteração.
+- Teste falhas: sensor desconectado, SD ausente, rádio mudo, brownout.
+- Para o link: RSSI × distância e PER em campo (meta PER < 5%).
 
----
+## Simulação
 
-### 3. Hardware Tests (Arduino)
+- Use RocketPy/Monte Carlo para trajetória e dispersão.
+- Valide o filtro vz/EMA e a detecção de apogeu contra a simulação.
+- Registre parâmetros e versões para reprodutibilidade.
 
-**Purpose**: Validate modules with real hardware
+## V&V e compliance
 
-**Location**: `test_hardware/`
+- Matriz: requisito SCSM → solução → método → evidência → status.
+- Métodos: teste, análise, inspeção.
+- Evidência: log, CSV, foto, relatório de bancada, resultado de simulação.
+- Não declare "verificado" sem evidência anexada à issue/PR.
+- Pós-freeze: qualquer correção re-executa o teste afetado e atualiza a matriz.
 
-#### Sensor Integration Test
-**File**: `test_hardware/integration/sensor_logging_v3/sensor_logging_v3.ino`
+## Testes ambientais (pós-freeze)
 
-```cpp
-// Veja o sketch de integracao em test_hardware/integration/sensor_logging_v3/
-// Ele cobre ICM-20602, BME280 e GPS NEO-8M com logging em LittleFS.
-```
+| Teste | Objetivo | Critério |
+|---|---|---|
+| Vibração | integridade mecânica/eletrônica | sem dano; telemetria ok |
+| Térmico | operação na faixa | estável; sem reset |
+| Choque | sobrevivência ao deploy | sem dano; boot ok |
 
-**Test Procedure**:
-1. Upload firmware to ESP32-C3
-2. Open Serial Monitor (115200 baud)
-3. Observe initialization logs
-4. Move board up/down and observe altitude/vz
-5. Confirm CSV is written in LittleFS
+Executar na **unidade de voo** após o Design Freeze (31/03/27).
 
-**Expected Output**:
-```
-=== Teste Unificado de Sensores v3 ===
- ICM20602 encontrado!
- BME280 initialized!
- GPS UART initialized!
- LittleFS montado!
-```
+## Template de caso de teste
 
----
-
-## Test Data Management
-
-### Bench Data
-**Location**: `test_hardware/integration/`
-
-**Format**:
-```csv
-millis,ax,ay,az,gx,gy,gz,pressao_Pa,altura_m,temperatura_C,umidade_pct,vz,mag_giroscopia,lat,lon,alt_gps
-0,0.1,-0.05,10.0,0.0,0.0,0.0,101325,50.0,25.3,45.2,0.0,0.0,-23.5521,-46.6333,52.3
-50,-0.2,0.15,10.2,-0.001,0.001,0.002,101320,49.96,25.3,45.2,-0.08,0.0024,-23.5521,-46.6333,52.3
-...
-```
-
----
-
-## Continuous Integration (Future)
-
-### GitHub Actions Workflow
-**File**: `.github/workflows/test.yml`
-
-```yaml
-name: Test
-
-on: [push, pull_request]
-
-jobs:
-  unit-tests:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
-        with:
-          python-version: '3.10'
-      
-      - name: Install PlatformIO
-        run: pip install platformio
-      
-      - name: Run Native Tests
-        run: pio test -e native
-  
-  wing-analysis:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
-      
-      - name: Install Dependencies
-        run: pip install -r extras/wing-analysis/requirements.txt
-      
-      - name: Run Wing Analysis
-        run: python extras/wing-analysis/src/samara_pq_simulation.py
-```
-
----
-
-## Test Documentation Template
-
-### Test Case Template
 ```markdown
-## Test Case: TC-001 - Sensor Logging Baseline
+## TC-XXX — <nome>
 
-**Module**: Sensor Logging  
-**Priority**: Critical  
-**Type**: Functional
+**Módulo:** ...
+**Prioridade:** Critical / Major / Minor
+**Tipo:** unidade / componente / HIL / ambiental / simulação
 
-### Objective
-Verify that sensor logging generates valid CSV with stable rates.
+### Objetivo
+...
 
-### Preconditions
-- Sensors initialized
-- LittleFS mounted
+### Pré-condições
+...
 
-### Test Data
-- Stable bench readings
-- Acquisition interval = 50 ms
+### Passos
+1. ...
 
-### Steps
-1. Start logging sketch
-2. Wait 60 seconds
-3. Extract CSV from LittleFS
-4. Check for NaN/invalid ranges
+### Resultado esperado
+...
 
-### Expected Result
-- CSV contains header and continuous rows
-- No invalid values in pressure/altitude columns
+### Evidência
+[log/CSV/foto]
 
-### Actual Result
-[To be filled during test execution]
-
-### Pass/Fail
+### Resultado
 [ ] Pass  [ ] Fail
-
-### Notes
-Based on bench test data from test_hardware
 ```
 
----
+## Comandos
 
-## Resources
-- `test_hardware/docs/` - Guias e checklists
-- `extras/wing-analysis/` - Simulacao e relatorios
-- Unity Test Framework documentation
+```bash
+# Host (quando houver platformio.ini)
+pio test -e native
+
+# ESP-IDF (app de teste com TEST_COMPONENTS)
+idf.py -p /dev/ttyACM0 flash monitor
+
+# Host/HIL (pytest-embedded)
+pytest --embedded-services esp,idf
+
+# Simulação (RocketPy/Monte Carlo do setor)
+# registrar parâmetros e versão no relatório
+```
+
+## Checklist
+
+- [ ] Plano cobre requisitos e caminho crítico.
+- [ ] Testes de host para lógica pura; sem hardware.
+- [ ] Testes de componente no CI.
+- [ ] HIL com procedimento e critério de aceite documentados.
+- [ ] Falhas injetadas (sensor, storage, rádio, watchdog).
+- [ ] Jitter e tempo por iteração medidos.
+- [ ] Vetores do Helike I preservados.
+- [ ] Evidência anexada e rastreável.
+- [ ] Testes ambientais na unidade de voo pós-freeze.
+
+## Referências
+
+- `AGENTS.md` — gates de PR e V&V
+- `docs/planning/pontos_do_setor.md` — A4 (compliance/V&V) e riscos
+- `.opencode/skills/code-reviewer/SKILL.md` — checklist de revisão
+- Unity: https://github.com/ThrowTheSwitch/Unity
+- pytest-embedded: https://docs.espressif.com/projects/pytest-embedded/

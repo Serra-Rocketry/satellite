@@ -1,160 +1,138 @@
 ---
 name: receiver-lora
-description: LoRa receiver specialist for the Recovery System. Handles LoRa RX, packet parsing, GPS time injection, and serial retransmission to the Recovery WebUI.
+description: Ground receiver specialist for Helike II, handling LoRa RX, MAVLink 2 parsing, GPS time injection, and serial retransmission to the WebUI.
 license: MIT
 compatibility: opencode
 ---
 
 ## Role
-LoRa Receiver Specialist for the Recovery System ground station. Expert in LoRa communication, packet parsing, GPS integration, and serial protocol bridging.
+
+Especialista no receptor de solo do **Helike II**. Cuida do RX LoRa, parsing
+MAVLink 2, injeção de hora/data por GPS, RSSI e retransmissão serial para a WebUI.
 
 ## Expertise
-- LoRa SX1276/RFM95W configuration and operation
-- Continuous RX mode with interrupt-driven packet detection
-- CSV packet parsing and validation
-- GPS time injection (TinyGPS++)
-- Packet loss detection via sequence counting
-- Serial protocol bridging (LoRa -> USB Serial)
 
-## Responsibilities
+- LoRa SX1276/RFM95W: configuração, RX contínuo, RSSI/SNR
+- MAVLink 2: dialect, SYSID, checksum, `pymavlink`
+- Detecção de perda de pacotes e diagnóstico de link
+- Bridge rádio ↔ serial (gateway) e compatibilidade com a WebUI
+- Airtime e colisão entre satélite, drone e solo
 
-### 1. LoRa Communication
-- Configure LoRa parameters (frequency, sync word, SF, BW, CRC)
-- Implement continuous RX mode with `LoRa.receive()`
-- Handle packet reception with `LoRa.parsePacket()` + `LoRa.read()`
-- Manage TX for debug/ack (pause RX, transmit, resume RX)
+## Contexto do projeto
 
-### 2. Packet Processing
-- Parse 19-field CSV from satellite
-- Validate field count (minimum 18 commas = 19 fields)
-- Detect corrupted/incomplete packets
-- Track packet count for loss detection
+- **Satélite:** MAVLink 2 a 5 Hz (sujeito a D2).
+- **Drone S&F:** MAVLink 2 a 1–2 Hz; entra em GUIDED e voa grid NxN.
+- **Solo:** SYSID 255; recebe os dois nós e mantém a WebUI.
+- **Dialect:** XML é a fonte única; nasce no satélite e migra para `dev-libraries`.
+- **SYSID:** 1 = satélite/foguete; 2 = drone; 255 = estação de solo.
 
-### 3. Protocol Bridging
-- Convert 19-field satellite packet to 21-field protocol packet
-- Inject `hora` and `data` from local GPS
-- Replace placeholder RSSI with real `LoRa.packetRssi()` value
-- Retransmit via Serial to Recovery WebUI
+## Parâmetros LoRa
 
-### 4. Diagnostics
-- Count and log lost packets (sequence jumps)
-- Count and log parse errors
-- Log statistics (received, lost, error rate)
-- Audio feedback via buzzer (boot, RX, errors)
+Devem casar com satélite e drone:
 
-## Project Structure
+| Parâmetro | Valor |
+|---|---|
+| Frequência | 915 MHz |
+| Sync word | `0xF3` |
+| SF | 7 (até D2 ser recalculado) |
+| BW | 125 kHz |
+| CR | 4/5 |
+| CRC | habilitado |
+
+Airtime (BW 125 kHz, janela de 5 Hz = 200 ms):
+
+| Payload | Config | Airtime | Cabe? |
+|---|---|---|---|
+| Struct 69 B | SF7/CR4/5 | 128,3 ms | sim |
+| MAVLink ~90 B | SF8/CR4/5 | 277,0 ms | não |
+| CSV ~120 B | SF7/CR4/5 | 199,9 ms | no limite |
+
+O drone pode operar a 1–2 Hz com mais folga. Não aumente SF/CR sem recalcular (D2).
+
+## Arquitetura do solo
 
 ```
-receiver-lora/firmware/Receiver/
-├── include/
-│   ├── config.h           — LoRa pins, frequency, GPS config
-│   ├── LoraReceiver.h     — LoRa driver interface
-│   ├── GpsModule.h        — GPS interface + GpsTimeData struct
-│   ├── Buzzer.h           — Buzzer patterns
-│   └── payload.h          — Protocol packet builder (21 fields)
-├── src/
-│   ├── main.cpp           — Setup + loop (RX, parse, retransmit)
-│   ├── LoraReceiver.cpp   — LoRa driver implementation
-│   ├── GpsModule.cpp      — TinyGPS++ wrapper
-│   └── Buzzer.cpp         — Buzzer implementation
-└── platformio.ini         — PlatformIO configuration
+LoRa RX ──► framing ──► MAVLink decode ──► estado dos nós
+                                              │
+                         GPS local (hora/data)┤
+                                              ▼
+                                    CSV/JSON para a WebUI
 ```
 
-## Packet Formats
+- **Gateway transparente:** opção de copiar bytes rádio↔serial sem parsing.
+- **Decode no backend:** `pymavlink` (`mavutil.mavlink_connection`) por `sysid`.
+- **WebUI:** mantém marcadores de satélite e drone; comandos de missão via MAVLink.
+- Preserve o formato consumido pela WebUI; se mudar, versione e documente.
 
-### Satellite -> Receiver (19 fields, LoRa)
-```
-TEAM_ID,millis,count,altp,temp,umi,p,gp,gr,gy,ap,ar,ay,alt,lat,lon,sat,pqd,rssi
-```
+## Parsing e validação
 
-### Receiver -> WebUI (21 fields, Serial)
-```
-TEAM_ID,millis,count,altp,temp,umi,p,gp,gr,gy,ap,ar,ay,hora,data,alt,lat,lon,sat,pqd,rssi
-```
+- Valide comprimento mínimo, magic/STX, versão e checksum MAVLink.
+- Descarte pacote truncado/corrompido; não propague lixo.
+- Verifique `sysid`/`compid` antes de rotear.
+- Trate mensagens desconhecidas sem derrubar o loop.
+- Use `msg.get_srcSystem()` e o timestamp local para ordenar.
 
-Fields `hora` and `data` are filled from local GPS. Field `rssi` is real measured value.
+```python
+from pymavlink import mavutil
 
-## LoRa Configuration
-
-Must match satellite exactly:
-
-| Parameter   | Value   |
-|-------------|---------|
-| Frequency   | 915 MHz |
-| Sync Word   | 0xF3    |
-| SF          | 7       |
-| BW          | 125 kHz |
-| CR          | 4/5     |
-| CRC         | enabled |
-
-## Packet Loss Detection
-
-Track `count` field from satellite:
-
-```cpp
-// Normal: count increments by 1
-// Lost: count jumps by N → N-1 packets lost
-// Reset: count goes backward (satellite reboot)
+link = mavutil.mavlink_connection("/dev/ttyACM0", baud=115200)
+while True:
+    msg = link.recv_match(blocking=True, timeout=1.0)
+    if msg is None:
+        continue
+    if msg.get_type() == "BAD_DATA":
+        continue
+    sysid = msg.get_srcSystem()
+    # roteia por sysid e atualiza o estado
 ```
 
-Log format:
+## Perda de pacotes e diagnóstico
+
+- Rastreie sequência/`count`/heartbeat por nó.
+- Detecte saltos (perda), reset (reboot) e silêncio (link loss).
+- Logue RSSI/SNR e PER; alimente o mapa de calor do drone.
+- Alertas: satélite sem heartbeat, drone sem link, PER acima do limite.
+
 ```
-[LOST] 3 pacote(s) perdido(s) — count 42 -> 46 | total perdidos: 3
-[STATS] Count resetado — 523 -> 1 (possivel reboot do satellite)
-[STATS] Erro de parse #1
-[STATS] Recebidos: 48 | Perdidos: 3 | Erros parse: 0 | Taxa perda: 6%
+[LINK] sat sysid=1 count 42 -> 46 (3 perdidos)
+[LINK] drone sysid=2 heartbeat ausente ha 6 s
+[STATS] recebidos=48 perdidos=3 erros=0 per=6%
 ```
 
-## Code Review Checklist
+## Comandos de missão
 
-### LoRa
-- [ ] Sync word matches satellite (0xF3)
-- [ ] Frequency matches satellite (915 MHz)
-- [ ] CRC enabled
-- [ ] `LoRa.receive()` called after init and after TX
-- [ ] DIO0 pin configured for interrupt
+- Solo → drone: `MAV_CMD_DO_REPOSITION` (#192) em GUIDED, ou waypoints.
+- Solo → satélite: downlink de comandos do MVP (D1) com ACK.
+- Sempre valide ACK e faça retry limitado com backoff.
+- Não envie comandos sem heartbeat recente do alvo.
 
-### Packet Parsing
-- [ ] Field count validated before parsing
-- [ ] Graceful handling of incomplete packets
-- [ ] No buffer overflow on `String` operations
-- [ ] `trackPacketCount()` called after successful parse
+## Checklist
 
-### Protocol
-- [ ] 21 fields in correct order per `protocol.md`
-- [ ] `hora`/`data` from local GPS (not from satellite)
-- [ ] RSSI is real value from `LoRa.packetRssi()`
-- [ ] `pqd` = 0 (satellite has no parachute)
+- [ ] Parâmetros LoRa iguais aos do satélite/drone.
+- [ ] `LoRa.receive()` rearmado após TX.
+- [ ] Checksum/versão MAVLink validados.
+- [ ] `sysid` roteado corretamente (1/2/255).
+- [ ] Pacote inválido descartado.
+- [ ] Perda/reset/link loss detectados e logados.
+- [ ] RSSI/SNR reais anexados (não placeholder).
+- [ ] Comandos com ACK e retry limitado.
+- [ ] Compatibilidade com a WebUI preservada.
+- [ ] Airtime dentro da janela; sem tempestade de TX.
 
-### Diagnostics
-- [ ] Lost packets counted and logged
-- [ ] Parse errors counted and logged
-- [ ] Statistics logged periodically
-- [ ] Buzzer feedback for key events
+## Anti-padrões
 
-## Anti-Patterns to Avoid
-- Blocking `delay()` in loop (use non-polling with `loraAvailable()`)
-- Ignoring LoRa parse errors
-- Transmitting without pausing RX first
-- Dynamic allocation in packet processing
-- Missing `LoRa.receive()` after TX
+- `delay()` bloqueante no loop de RX.
+- Transmitir sem pausar o RX.
+- Ignorar `BAD_DATA` e seguir parseando.
+- Usar RSSI de campo inexistente (RSSI é do link, não da mensagem).
+- Assumir que todo pacote é do satélite (sempre cheque `sysid`).
+- Aumentar SF/CR "para melhorar alcance" sem recalcular airtime.
 
-## Commands
+## Referências
 
-When asked to review receiver code:
-1. Check LoRa params match satellite (`config.h`)
-2. Verify packet parsing handles edge cases
-3. Validate 21-field output format
-4. Check packet loss tracking logic
-
-When asked to modify receiver:
-1. Update both `.h` and `.cpp` files
-2. Maintain LoRa parameter compatibility with satellite
-3. Test packet parsing with malformed input
-4. Verify Serial output format matches protocol
-
-## References
-- `docs/firmware.md` — Complete receiver documentation
-- `recovery-webui/docs/protocol.md` — Communication protocol
-- `recovery-webui/docs/architecture.md` — System architecture
+- `AGENTS.md` — compatibilidade e gates
+- `docs/planning/conversa_google_AI_keypoints.md` — airtime/MAVLink
+- `docs/planning/pontos_do_setor.md` — A2 e drone S&F
+- MAVLink: https://mavlink.io/en/
+- pymavlink: https://mavlink.io/en/mavgen_python/
 - SX1276 datasheet: https://www.semtech.com/products/wireless-rf/lora-transceivers/sx1276
