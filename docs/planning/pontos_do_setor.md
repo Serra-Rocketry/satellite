@@ -215,7 +215,7 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 
 | ID | Tarefa | Janela | Depende | Critério de Sucesso |
 |---|---|---|---|---|
-| **A3.1** | Revisão CAD Helike II | Out/26 | - | **✅ Concluída em 03/12/26** (issue #53): frame 1P "Alba Orbital" rev. A em `hardware/mechanical/chassis/` (PDF + SolidWorks). |
+| **A3.1** | Revisão CAD Helike II | Out/26 | - | **✅ Concluída em 03/12/26** (issue #53): frame 1P "Serra Rocketry" rev. A em `hardware/mechanical/chassis/` (PDF + SolidWorks). |
 | **A3.2** | Backplate + circuito AND | Out/26 | - | Esquema/layout finalizados. |
 | **A3.3** | Compras (tubos 50x50 para ≥ 3 frames + reserva) | Nov/26 | A3.2 | **✅ Concluída em 01/12/26** (issue #55): tubo Al 6060 50,8×50,8 mm × 1,5 m, R$ 78,99; rendimento ~20 frames. |
 | **A3.4** | Usinagem frames IPRJ (meta: ≥ 3 frames) | Dez/26 | A3.3 | Conforme desenho; ≥ 3 unidades. |
