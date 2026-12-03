@@ -128,6 +128,7 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 | `quest-compliance-pack.md` | Quest 6 — matriz SCSM, plano V&V, mock LRR, dossiê. | Executar A4/A5/A7. |
 | `quest-score-backlog.md` + `rubric-mapping.csv` | Quest 7 — modelo de pontos (índice de priorização) e fonte de verdade em CSV (v2, normalizado). | Ordenar o board do GitHub; recalibrar com scorecards 2026. |
 | `conversa_google_AI_keypoints.md` | Resumo verificado da conversa sobre payload binário/MAVLink e airtime. | Referência para D2 e A2.4–A2.5. |
+| `matriz-compliance-helike-ii.md` | A4.1 — matriz de compliance SCSM Ed. 7 R2 → solução → método → evidência (8 gaps em aberto, seção 10). | Base do plano V&V (A4.3) e do mock LRR (A4.9); revisar na Ed. 8. |
 | `capacidade-s1.md` | S1 — orçamento bottom-up de capacidade (Dez/26→Set/27, 2×6h/sem; Dez 4,4× sobrecarregada, ciclo total 1,07×). | Gates e revisão de riscos (recalibrar em Jan/27). |
 | `REFACTOR_PLAN.md` | Estratégia de repos (produtos separados + `dev-libraries`), padrão de componente e consumo por submódulo. | Executar A5.1; guiar o kickoff. |
 | [`dev-libraries`](https://github.com/Serra-Rocketry/dev-libraries) | Repositório compartilhado de componentes ESP-IDF e libs KiCad (issues #7–#12). | Fonte dos drivers; consumir via submódulo pinado. |
@@ -232,7 +233,7 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 
 | ID | Tarefa | Janela | Depende | Critério de Sucesso |
 |---|---|---|---|---|
-| **A4.1** | Matriz Compliance (SCSM→solução→verif.) | Nov/26 | - | Todos mapeados. |
+| **A4.1** | Matriz Compliance (SCSM→solução→verif.) | Nov/26 | - | **✅ Concluída em 03/12/26** (issue #64): `docs/compliance/matriz-compliance-helike-ii.md` (SCSM Ed. 7 R2, 8 gaps em aberto). |
 | **A4.2** | Massa/volume (PQB §7) | Dez/26 | A3.5 | Dentro dos limites. |
 | **A4.3** | Plano V&V (aceite+evidência) | Dez/26 | A4.1 | Cada req com método/evidência. |
 | **A4.4** | Achados abertos report | Dez/26 | - | Fechados/justificados. |
