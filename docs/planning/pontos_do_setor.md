@@ -131,7 +131,7 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 | `analise-design-implementation-a4-11.md` | A4.11 — investigação da nota DI 2026 (72 vs mediana 84; DI avaliada on-site, corr DI×MR −0,57; link LoRa custou ~234 pts de TRL). | Alinhar meta 2027 (DI ≥ 90, TRL ≥ 550) e prioridade da A2. |
 | `matriz-compliance-helike-ii.md` | A4.1 — matriz de compliance SCSM Ed. 7 R2 → solução → método → evidência (8 gaps em aberto, seção 10). | Base do plano V&V (A4.3) e do mock LRR (A4.9); revisar na Ed. 8. |
 | `capacidade-s1.md` | S1 — orçamento bottom-up de capacidade (Dez/26→Set/27, 2×6h/sem; Dez 4,4× sobrecarregada, ciclo total 1,07×). | Gates e revisão de riscos (recalibrar em Jan/27). |
-| `REFACTOR_PLAN.md` | Estratégia de repos (produtos separados + `dev-libraries`), padrão de componente e consumo por submódulo. | Executar A5.1; guiar o kickoff. |
+| [`REFACTOR_PLAN.md`](REFACTOR_PLAN.md) | A5.1 — estratégia de repos (produtos separados + `dev-libraries`), padrão de componente e consumo por submódulo. | Executar A5.1; guiar o kickoff. ✅ (03/12/26, issue #58) |
 | [`dev-libraries`](https://github.com/Serra-Rocketry/dev-libraries) | Repositório compartilhado de componentes ESP-IDF e libs KiCad (issues #7–#12). | Fonte dos drivers; consumir via submódulo pinado. |
 
 ---
@@ -250,7 +250,7 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 
 | ID | Tarefa | Janela | Depende | Critério de Sucesso |
 |---|---|---|---|---|
-| **A5.1** | `REFACTOR_PLAN.md` | Out/26 | - | Documento guia. |
+| **A5.1** | `REFACTOR_PLAN.md` | Out/26 | - | **✅ Concluída em 03/12/26** (issue #58): `docs/planning/REFACTOR_PLAN.md`. |
 | **A5.2** | Dossiê do setor | Nov/26–Fev/27 | A5.1 | Onboarding pronto. |
 | **A5.3** | Saneamento/versionamento repo | Dez/26 | A1.10 | Tags v1.0/v2.0. |
 | **A5.4** | Atualizar `docs/software.md` | Fev/27 | A1.10 | Reflete ESP-IDF+MAVLink2. |
