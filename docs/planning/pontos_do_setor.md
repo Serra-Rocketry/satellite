@@ -102,7 +102,7 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 | **D2** | Taxa de TX do satélite, SF e CR | ⏳ **Adiada — será recalculada no momento certo** | Gatilho: após - (forense do link) e antes de iniciar A2.4/A2.5 (Jan/27). Até lá, usar config estática conservadora (SF7/CR 4/5, TX ≤ 1 Hz). Referência: struct 69 B em SF8+CR 4/7 = 299,5 ms e MAVLink ~90 B em SF8 = 277 ms **não cabem na janela de 5 Hz (200 ms)**. | PRD, S8/S9/S11, vibe-spec, A2.4–A2.5 |
 | **D3** | Papel do drone | ✅ **Decidido: ferramenta do setor / missão secundária do Helike** — *não* é uma segunda missão da LASC | Não depende de regra de inscrição de 2ª missão. Contin uma competindo por capacidade (S1). **Em aberto, separado:** levar *outro satélite* (ex.: Thonyan II), conforme "Levar ou não outra missão" e "Definir se o Helike II será o único". | Track B, S1/S2, riscos |
 | **D4** | Data do Mission Report e dos Progress Updates | ⏳ **Sem data: 8ª edição ainda não anunciada** | Planejar com cenário antecipado (congelar texto de V&V em Mai/27). Revisar quando o SCSM 2027 sair; enquanto isso, usar os prazos do SCSM E07 R01 (2026) como referência. | C1, PU (S3), marcos |
-| **D5** | Frames 1P | 🟡 **Meta do lead: ≥ 3 frames prontos até Dez/26.** Lote de merch (Abr/27): **indefinido** | A meta cabe em A3.3 (compras, Nov) → A3.4 (usinagem IPRJ, Dez); comprar tubo para ≥ 3 + reserva e reservar slot do IPRJ em Nov. A composição dos 3 (1º artigo, candidato a voo, protótipo/merch) a definir. | A3.3–A3.4, A3.10, C6, quest-1p-frames-plan |
+| **D5** | Frames 1P | 🟡 **Meta do lead: ≥ 3 frames prontos até Dez/26.** Lote de merch (Abr/27): **indefinido** | A meta cabe em A3.3 (compras, Nov) → A3.4 (usinagem IPRJ, Dez); comprar tubo para ≥ 3 + reserva e reservar slot do IPRJ em Nov. **A3.3 concluída em 01/12/26**: tubo Al 6060 50,8×50,8 mm × 1,5 m (R$ 78,99, ~20 frames) e slot IPRJ reservado; composição dos 3 (1º artigo, candidato a voo, protótipo/merch) decidida. | A3.3–A3.4, A3.10, C6, quest-1p-frames-plan |
 | **D6** | MCU do Helike II | ✅ **Decidido: ESP32-S3 (S3FH4R2)** | Dual-core Xtensa LX7 @ 240 MHz, 2 MB PSRAM quad, 4 MB flash. A1.1 já atualizada para ESP32-S3; revisar a matriz de riscos. | A1.1, riscos |
 | **D7** | Build do satélite | 🟡 **Recomendado: PlatformIO `espidf` no Alpha; `idf.py` no produto** | Componentes são ESP-IDF puros; a casca de build é reversível. Mesmo `CMakeLists.txt`/componentes servem para os dois. | A1.1, A5.5 |
 | **D8** | Onde vive o componente MAVLink | ⏳ **Dialect começa no satélite; issue/componente em `dev-libraries` depois** | Fonte única do XML consumida por satélite, foguete, drone e solo. | A0.4, A2.1, A2.2 |
@@ -217,7 +217,7 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 |---|---|---|---|---|
 | **A3.1** | Revisão CAD Helike II | Out/26 | - | Modelo revisado. |
 | **A3.2** | Backplate + circuito AND | Out/26 | - | Esquema/layout finalizados. |
-| **A3.3** | Compras (tubos 50x50 para ≥ 3 frames + reserva) | Nov/26 | A3.2 | Insumos em estoque. |
+| **A3.3** | Compras (tubos 50x50 para ≥ 3 frames + reserva) | Nov/26 | A3.2 | **✅ Concluída em 01/12/26** (issue #55): tubo Al 6060 50,8×50,8 mm × 1,5 m, R$ 78,99; rendimento ~20 frames. |
 | **A3.4** | Usinagem frames IPRJ (meta: ≥ 3 frames) | Dez/26 | A3.3 | Conforme desenho; ≥ 3 unidades. |
 | **A3.5** | Montagem estrutura | Jan/27 | A3.4 | Dentro de tolerância. |
 | **A3.6** | Integração SRAB (Asa3 2 asas) | Fev/27 | A3.5 | Acopl도 e liberado. |
