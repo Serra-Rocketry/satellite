@@ -128,6 +128,7 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 | `quest-compliance-pack.md` | Quest 6 — matriz SCSM, plano V&V, mock LRR, dossiê. | Executar A4/A5/A7. |
 | `quest-score-backlog.md` + `rubric-mapping.csv` | Quest 7 — modelo de pontos (índice de priorização) e fonte de verdade em CSV (v2, normalizado). | Ordenar o board do GitHub; recalibrar com scorecards 2026. |
 | `conversa_google_AI_keypoints.md` | Resumo verificado da conversa sobre payload binário/MAVLink e airtime. | Referência para D2 e A2.4–A2.5. |
+| `capacidade-s1.md` | S1 — orçamento bottom-up de capacidade (Dez/26→Set/27, 2×6h/sem; Dez 4,4× sobrecarregada, ciclo total 1,07×). | Gates e revisão de riscos (recalibrar em Jan/27). |
 | `REFACTOR_PLAN.md` | Estratégia de repos (produtos separados + `dev-libraries`), padrão de componente e consumo por submódulo. | Executar A5.1; guiar o kickoff. |
 | [`dev-libraries`](https://github.com/Serra-Rocketry/dev-libraries) | Repositório compartilhado de componentes ESP-IDF e libs KiCad (issues #7–#12). | Fonte dos drivers; consumir via submódulo pinado. |
 
