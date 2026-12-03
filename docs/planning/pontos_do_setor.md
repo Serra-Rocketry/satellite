@@ -128,6 +128,7 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 | `quest-compliance-pack.md` | Quest 6 — matriz SCSM, plano V&V, mock LRR, dossiê. | Executar A4/A5/A7. |
 | `quest-score-backlog.md` + `rubric-mapping.csv` | Quest 7 — modelo de pontos (índice de priorização) e fonte de verdade em CSV (v2, normalizado). | Ordenar o board do GitHub; recalibrar com scorecards 2026. |
 | `conversa_google_AI_keypoints.md` | Resumo verificado da conversa sobre payload binário/MAVLink e airtime. | Referência para D2 e A2.4–A2.5. |
+| `analise-design-implementation-a4-11.md` | A4.11 — investigação da nota DI 2026 (72 vs mediana 84; DI avaliada on-site, corr DI×MR −0,57; link LoRa custou ~234 pts de TRL). | Alinhar meta 2027 (DI ≥ 90, TRL ≥ 550) e prioridade da A2. |
 | `matriz-compliance-helike-ii.md` | A4.1 — matriz de compliance SCSM Ed. 7 R2 → solução → método → evidência (8 gaps em aberto, seção 10). | Base do plano V&V (A4.3) e do mock LRR (A4.9); revisar na Ed. 8. |
 | `capacidade-s1.md` | S1 — orçamento bottom-up de capacidade (Dez/26→Set/27, 2×6h/sem; Dez 4,4× sobrecarregada, ciclo total 1,07×). | Gates e revisão de riscos (recalibrar em Jan/27). |
 | `REFACTOR_PLAN.md` | Estratégia de repos (produtos separados + `dev-libraries`), padrão de componente e consumo por submódulo. | Executar A5.1; guiar o kickoff. |
@@ -243,7 +244,7 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 | **A4.8** | Campo (link final) | Mai/27 | A4.5 | Validado. |
 | **A4.9** | Mock LRR | Mai/27 | A4.1,A4.5–A4.8 | Sem pendências críticas. |
 | **A4.10** | Correções pós-LRR | Jun/27 | A4.9 | Ações fechadas. |
-| **A4.11** | Investigar a nota de Design Implementation 2026 | Out–Nov/26 | - | Causa provável documentada. |
+| **A4.11** | Investigar a nota de Design Implementation 2026 | Out–Nov/26 | - | **✅ Concluída em 03/12/26** (issue #74): `docs/compliance/analise-design-implementation-a4-11.md` — DI 72 vs mediana 84; avaliação é on-site; maior perda foi TRL (link LoRa, ~234 pts). |
 
 #### 📚 EPIC A5 — Gestão de Conhecimento & Repo
 
