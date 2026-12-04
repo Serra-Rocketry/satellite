@@ -311,7 +311,7 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 
 | ID | Tarefa | Janela | Depende | Critério de Sucesso |
 |---|---|---|---|---|
-| **C1.1** | Matriz de gaps vs auditoria | Nov/26 | A4.4 | Todos itens mapeados. |
+| **C1.1** | Matriz de gaps vs auditoria | Nov/26 | A4.4 | **✅ Concluída em 03/12/26** (issue #101): `docs/compliance/mr-v2-gap-matrix-c1-1.md` — 13 gaps mapeados, sequência C1.2→C1.7. |
 | **C1.2** | Seção análise de materiais | Dez/26 | A3.6 | Justificativas completas. |
 | **C1.3** | Expandir Conclusions + Future Work | Fev/27 | C1.1 | Seções completas. |
 | **C1.4** | Gestão/time + organograma | Jan/27 | A5.2 | Documentado. |
