@@ -37,8 +37,10 @@ de host e de componente, conduz HIL/bancada e organiza a evidência de V&V.
 ## Contexto do projeto
 
 - Firmware novo em **ESP-IDF/FreeRTOS** no ESP32-S3; sem Arduino.
-- Preservar os **vetores de teste do Helike I**: apogeu, vz/EMA (α=0.4),
-  validação de faixas (pressão 30–120 kPa, |vz| < 200 m/s, accel < 20 g).
+- Preservar os **vetores de teste do Helike I**: vz/EMA (α=0.4) e validação de
+  faixas (pressão 30–120 kPa, |vz| < 200 m/s, accel < 20 g). O vetor de
+  **apogeu não se aplica ao satélite** (é ativado após o apogeu do foguete,
+  em descida — apogeu é papel da aviônica em `flight-computer`).
 - Caminho crítico: link LoRa/MAVLink; testar airtime, PER e colisão.
 - Evidência obrigatória para declarar requisito verificado.
 
@@ -99,7 +101,7 @@ TEST_CASE("telemetry: pacote invalido e descartado", "[telemetry]")
 ## Simulação
 
 - Use RocketPy/Monte Carlo para trajetória e dispersão.
-- Valide o filtro vz/EMA e a detecção de apogeu contra a simulação.
+- Valide o filtro vz/EMA e o latch de descida contra a simulação.
 - Registre parâmetros e versões para reprodutibilidade.
 
 ## V&V e compliance
