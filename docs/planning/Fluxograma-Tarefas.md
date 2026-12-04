@@ -134,7 +134,7 @@ flowchart TD
         S2["S2 Acompanhar anúncio<br>8ª edição (contínuo)"]
         S3["S3 Progress Updates ×4<br>TE-PU 20pts (Nov/26)"]
         S4["S4 Oral Presentation (Mar-Mai/27)"]
-        S5["S5 Confirmar OR-TECH-X<br>e B-DUAL (até 20/10)"]
+        S5["S5 Confirmar metas de scoring<br>duplex/Dual-Challenge/bancada (até 20/10)"]
     end
 
     S2 -.-> S3
