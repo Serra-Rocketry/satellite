@@ -52,7 +52,25 @@ da Serra pode aparecer pequeno, mas os 4 elementos acima dominam.
 - **Movimento:** as espirais/rastros da rotação da asa criam a textura do anel
   externo (asas → rastro espiral → orbita).
 
-## 6. Composição sugerida (v1 a iterar em C2.2)
+## 6. Antipadrões (o que NÃO repetir do patch 2026)
+
+Avaliação do patch 2026 (`~/Downloads/HELIKE copiar (1).png`) pelo lead:
+"muito genérico — um cubo representando um PocketQube, o Dedo de Deus
+representando a região serrana, mas ainda assim sem personalidade".
+
+| Antipadrão identificado | Regra para o v2 |
+|---|---|
+| Cubo genérico com painéis solares como protagonista | O ícone central deve ser **propriedade da missão**: a samara/SRAB (nenhuma outra equipe tem isso) |
+| Ondas de sinal arquetípicas (3 arcos brancos) | Proibido; tecnologia aparece de forma específica (espiral da autorrotação, `13.33 m/s`) |
+| Gradiente radial de céu (roxo×laranja "branding espacial" batido) | Cores **sólidas chapadas**, máximo 3 |
+| Elementos decorativos sem narrativa (estrelas, nuvens) | Todo elemento precisa contar a história da missão (descida autorrotativa, busca, recuperação) |
+| Identidade concentrada no texto do anel | A identidade deve sobreviver **sem ler texto** (miniatura 64 px deve dizer "Helike") |
+| "MISSAO" sem acento, ano duplicado no anel | Revisão tipográfica obrigatória antes de submeter (C2.2) |
+
+**O que manter do 2026:** a montanha (Dedo de Deus → "Serra") como detalhe
+autoral — pode voltar como silhueta discreta na base do anel interno.
+
+## 7. Composição sugerida (v1 a iterar em C2.2)
 
 - **Centro:** samara de 2 asas em vista de topo, rotação anti-horária, com
   rastro espiral dourado.
@@ -62,20 +80,20 @@ da Serra pode aparecer pequeno, mas os 4 elementos acima dominam.
 - **Detalhe:** pequeno marcador de órbita/estrela preta; símbolo Serra discreto
   no rodapé do anel.
 
-## 7. Deliverables
+## 8. Deliverables
 
 1. **Patch principal:** SVG (fonte) + PNG 2048×2048 e 512×512 (submissão/social).
 2. **Variante 2 cores planas** (versão "bordável") — mesmo arte, camadas separadas.
 3. **Mockups:** camiseta + backplate do frame (C2.4, Abr/27).
 4. **Miniatura de teste:** render em 64×64 px para validar legibilidade (C2.2).
 
-## 8. Validação (C2.2)
+## 9. Validação (C2.2)
 
 - Feedback de **não-membros** (critério: identificar a missão e o tema em < 5 s).
 - Teste miniatura 64 px.
 - Checklist dos 4 elementos obrigatórios antes da submissão no PU1.
 
-## 9. Cronograma
+## 10. Cronograma
 
 | Etapa | Janela |
 |---|---|
