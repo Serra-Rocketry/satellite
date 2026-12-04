@@ -54,7 +54,7 @@ da Serra pode aparecer pequeno, mas os 4 elementos acima dominam.
 
 ## 6. Antipadrões (o que NÃO repetir do patch 2026)
 
-Avaliação do patch 2026 (`~/Downloads/HELIKE copiar (1).png`) pelo lead:
+Avaliação do patch 2026 pelo lead:
 "muito genérico — um cubo representando um PocketQube, o Dedo de Deus
 representando a região serrana, mas ainda assim sem personalidade".
 
