@@ -52,13 +52,13 @@ condições/Passos/Resultado esperado/Evidência). Prioridade: `C`=Critical,
 |---|---|---|---|---|---|
 | TC-100 | Trajetória de voo 2027 (RocketPy) + massa/CG do 1P | PQB 7.1.2/7.1.5, REC 10.1.5b | massa 200–250 g; CG ≤ 1 cm; deploy ≤ 1.500 m AGL | CSV + relatório | A4.2, A3.9 |
 | TC-101 | Monte Carlo SRAB **N ≥ 1000** (corrige achado #5 do MR) | STR 8.2.3, MR | 13,33 m/s nominal com sensibilidade declarada (P95/max) | CSV MC | C1.5 |
-| TC-102 | Vetores do Helike I como regressão: apogeu, vz/EMA (α=0.4), faixas (30–120 kPa, \|vz\|<200 m/s, <20 g) | SAT 1.1.2 | regressão passa idêntica | log Unity | A1.1–A1.8 |
+| TC-102 | Vetores do Helike I como regressão: vz/EMA (α=0.4) e validação de faixas (30–120 kPa, \|vz\|<200 m/s, <20 g). **Vetor de apogeu excluído** (03/12/26): o satélite só é ativado após o apogeu do foguete, em descida — detecção de apogeu é papel da aviônica (`flight-computer`), não do satélite | SAT 1.1.2 | regressão passa idêntica | log Unity | A1.1–A1.8 |
 
 ### 4.2 Host (lógica pura, Unity nativo)
 
 | ID | Caso | Requisito | Critério | Evidência | Tarefa |
 |---|---|---|---|---|---|
-| TC-200 | Detecção de apogeu (bordas: NaN/Inf, dt=0, re-trigger) | — | dispara 1×; ignora inválidos | log Unity | A1.8 |
+| TC-200 | Estado de descida: vz/EMA monotônico negativo, latch de fase DESCENT (bordas: NaN/Inf, dt=0) | — | só entra em DESCENT com vz < 0 consistente; ignora inválidos | log Unity | A1.8 |
 | TC-201 | Validação de faixas dos sensores (NaN/Inf/range) | — | descarta amostra inválida, mantém último válido | log Unity | A1.3/A1.4 |
 | TC-202 | Codificador/decodificador MAVLink (pacote válido/inválido/truncado) | SAT 1.1.2, ECS 9.2.3 | round-trip byte-a-byte; lixo descartado | log Unity | A2.2–A2.3, A2.6 |
 | TC-203 | Encoder de telemetria → CSV de 18 campos (compat. WebUI) | — | campos idênticos ao Helike I | CSV diff | A2.3 |
