@@ -323,7 +323,7 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 
 | ID | Tarefa | Janela | Depende | Critério de Sucesso |
 |---|---|---|---|---|
-| **C2.1** | Brief (objetivos/audiência) | Nov/26 | - | Aprovado. |
+| **C2.1** | Brief (objetivos/audiência) | Nov/26 | - | **✅ Concluída em 03/12/26** (issue #108): `docs/branding/mission-patch-brief-c2-1.md` — conceito samara/SRAB, aprovado pelo lead. |
 | **C2.2** | Iterações + validação não-membros | Dez/26–Fev/27 | C2.1 | Feedback incorporado. |
 | **C2.3** | Variantes + exports (SVG/PNG/AI) | Mar/27 | C2.2 | Assets em alta resolução. |
 | **C2.4** | Mockups (patch/camisa/backplate) | Abr/27 | C2.3 | Prontos para produção. |
