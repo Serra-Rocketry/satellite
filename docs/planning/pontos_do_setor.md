@@ -128,6 +128,7 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 | `quest-compliance-pack.md` | Quest 6 — matriz SCSM, plano V&V, mock LRR, dossiê. | Executar A4/A5/A7. |
 | `quest-score-backlog.md` + `rubric-mapping.csv` | Quest 7 — modelo de pontos (índice de priorização) e fonte de verdade em CSV (v2, normalizado). | Ordenar o board do GitHub; recalibrar com scorecards 2026. |
 | `conversa_google_AI_keypoints.md` | Resumo verificado da conversa sobre payload binário/MAVLink e airtime. | Referência para D2 e A2.4–A2.5. |
+| `plano-vv-a4-3.md` | A4.3 — plano V&V: ~35 TCs (sim→host→componente→HIL→campo→ambiental→LRR), rastreados à matriz A4.1, campanha por gate. | Executar testes por gate; evidência na issue/PR. |
 | `analise-design-implementation-a4-11.md` | A4.11 — investigação da nota DI 2026 (72 vs mediana 84; DI avaliada on-site, corr DI×MR −0,57; link LoRa custou ~234 pts de TRL). | Alinhar meta 2027 (DI ≥ 90, TRL ≥ 550) e prioridade da A2. |
 | `matriz-compliance-helike-ii.md` | A4.1 — matriz de compliance SCSM Ed. 7 R2 → solução → método → evidência (8 gaps em aberto, seção 10). | Base do plano V&V (A4.3) e do mock LRR (A4.9); revisar na Ed. 8. |
 | `capacidade-s1.md` | S1 — orçamento bottom-up de capacidade (Dez/26→Set/27, 2×6h/sem; Dez 4,4× sobrecarregada, ciclo total 1,07×). | Gates e revisão de riscos (recalibrar em Jan/27). |
@@ -236,7 +237,7 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 |---|---|---|---|---|
 | **A4.1** | Matriz Compliance (SCSM→solução→verif.) | Nov/26 | - | **✅ Concluída em 03/12/26** (issue #64): `docs/compliance/matriz-compliance-helike-ii.md` (SCSM Ed. 7 R2, 8 gaps em aberto). |
 | **A4.2** | Massa/volume (PQB §7) | Dez/26 | A3.5 | Dentro dos limites. |
-| **A4.3** | Plano V&V (aceite+evidência) | Dez/26 | A4.1 | Cada req com método/evidência. |
+| **A4.3** | Plano V&V (aceite+evidência) | Dez/26 | A4.1 | **✅ Concluída em 03/12/26** (issue #66): `docs/compliance/plano-vv-a4-3.md` — ~35 TCs rastreados à matriz, campanha por gate. |
 | **A4.4** | Achados abertos report | Dez/26 | - | **✅ Concluída em 03/12/26** (issue #67): `docs/compliance/achados-abertos-a4-4.md` — 16 achados: 3 fechados, 2 justificados, 11 → ações 2027. |
 | **A4.5** | Vibração (pós-freeze) | Abr/27 | A3.9,A1.11 | Unidade de voo OK. |
 | **A4.6** | Térmico (pós-freeze) | Abr/27 | A3.9,A1.11 | Estável. |
