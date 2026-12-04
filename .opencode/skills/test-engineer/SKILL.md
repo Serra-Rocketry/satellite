@@ -48,16 +48,16 @@ Separe a lógica de cálculo/detecção do hardware (sem dependências de ESP-ID
 
 ```cpp
 #include <unity.h>
-#include "apogee.h"
+#include "descent.h"
 
-void test_apogee_single_shot(void)
+void test_descent_latch(void)
 {
-    apogee_t ap = {0};
-    apogee_update(&ap, 100.0f, 5.0f);
-    apogee_update(&ap, 120.0f, -0.6f);
-    TEST_ASSERT_TRUE(apogee_triggered(&ap));
-    apogee_update(&ap, 110.0f, -1.0f);
-    TEST_ASSERT_EQUAL(1, apogee_count(&ap));  /* dispara uma vez */
+    descent_t d = {0};
+    /* o satélite só é ativado APÓS o apogeu do foguete, em queda:
+       nunca deve entrar em DESCENT com vz positivo */
+    TEST_ASSERT_FALSE(descent_update(&d, 100.0f, 5.0f));
+    TEST_ASSERT_TRUE(descent_update(&d, 120.0f, -0.6f));
+    TEST_ASSERT_TRUE(descent_update(&d, 110.0f, -1.0f));  /* latch mantém */
 }
 
 int main(void)
