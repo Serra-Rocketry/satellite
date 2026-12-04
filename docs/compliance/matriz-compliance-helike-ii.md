@@ -94,9 +94,9 @@
 | Requisito | Resumo | Solução | Método | Evidência | Status |
 |---|---|---|---|---|---|
 | REC 10.1.1 | Satélite independente do foguete, sem conexão elétrica fixa; não comanda o deployer | Sem enlace elétrico com a aviônica; deploy via ejeção mecânica | Inspeção | Foto integração | `S` |
-| REC 10.1.2–10.1.3 | Definir recuperação dependente (fica no bay) ou independente | **Dependente** — permanece no payload bay com o foguete (mesmo esquema de 2026) | Análise | ConOps | `S` |
-| REC 10.1.4–10.1.5 | Se independente: tamanho/massa fora do form factor; paraquedas destacável | N/A (recuperação dependente) | — | — | `S` (N/A) |
-| REC 10.1.5b/10.1.6 | Deploy independente ≤ 1.500 m AGL, descida 20–45 m/s; proteger satélite do deploy | N/A; proteção física e clip de dados no voo | Teste | Log Thonyan | `S` |
+| REC 10.1.2–10.1.3 | Definir recuperação dependente (fica no bay) ou independente | **Independente** — SRAB (2 asas autorrotativas passivas, sem servo/pirotecnia), deployado por ejeção; correção de 03/12/26 (a matriz anterior classificava errado como dependente) | Análise | ConOps (C1) | `S` |
+| REC 10.1.4–10.1.5 | Se independente: tamanho/massa fora do form factor; recuperação destacável da estrutura | SRAB integrada à estrutura (não destacável por ser o próprio meio de recuperação); massa fora do envelope do deployer? validar | Análise | CAD/ConOps | `V` ⚠ |
+| REC 10.1.5b/10.1.6 | Deploy independente ≤ **1.500 m AGL**, descida 20–45 m/s; proteger satélite do deploy do foguete | Helike I deployou a **1.520,5 m (1,4% acima do guideline)** — nota declarada no MR; margem é decisão do LRR. Alvo 2027: deploy dentro de 1.500 m (arremesso/calibração do deployer, A3.9) | Análise/Teste | Log de voo 2027 | `V` |
 
 ## 9. Mission Report (Appendix A) — insumo da C1
 

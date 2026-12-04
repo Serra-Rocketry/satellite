@@ -237,7 +237,7 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 | **A4.1** | Matriz Compliance (SCSM→solução→verif.) | Nov/26 | - | **✅ Concluída em 03/12/26** (issue #64): `docs/compliance/matriz-compliance-helike-ii.md` (SCSM Ed. 7 R2, 8 gaps em aberto). |
 | **A4.2** | Massa/volume (PQB §7) | Dez/26 | A3.5 | Dentro dos limites. |
 | **A4.3** | Plano V&V (aceite+evidência) | Dez/26 | A4.1 | Cada req com método/evidência. |
-| **A4.4** | Achados abertos report | Dez/26 | - | Fechados/justificados. |
+| **A4.4** | Achados abertos report | Dez/26 | - | **✅ Concluída em 03/12/26** (issue #67): `docs/compliance/achados-abertos-a4-4.md` — 16 achados: 3 fechados, 2 justificados, 11 → ações 2027. |
 | **A4.5** | Vibração (pós-freeze) | Abr/27 | A3.9,A1.11 | Unidade de voo OK. |
 | **A4.6** | Térmico (pós-freeze) | Abr/27 | A3.9,A1.11 | Estável. |
 | **A4.7** | Choque (pós-freeze) | Abr/27 | A3.9,A1.11 | Sem danos. |
