@@ -161,7 +161,7 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 | 27/10/26 | 4ª Revisão | Gantt geral + Diagrama de Rede (precedência). | 3ª |
 | 03/11/26 | 5ª Revisão | Validação final, LARA e mapeamento de insumos. | 4ª |
 | 30/11/26 | Kickoff | Refactor plan, compras e matriz de compliance. | 5ª |
-| 20/12/26 | **Alpha** | Componentes base em `dev-libraries` (BME280, ICM20602, NEO-M8N, MicroSD, RFM95W) com exemplos; `helike-ii` consumindo via submódulo; logging + loop 5 Hz; LoRa/MAVLink 2 básico. | A0.1–A0.3, A1.1–A1.8, A2.1–A2.3, A3 |
+| 20/12/26 | **Alpha** | Componentes base em `dev-libraries` (BME280, ICM20602, NEO-M8N, MicroSD, RFM95W) com exemplos; `helike-ii` consumindo via submódulo; logging + loop 5 Hz; LoRa/MAVLink 2 básico. **Entrega virtual (re-baseada 03/12/26, sem hardware este ano):** HAL + mocks com testes de host no CI + loop 5 Hz rodando em QEMU; sem Wokwi/demo de hardware — RSSI, PER e airtime ficam pendentes p/ hardware real. Critério revisado com o lead. | A0.1–A0.3, A1.1–A1.8, A2.1–A2.3, A3 |
 | 31/01/27 | Beta | Firmware core estável + drone voando em bancada. | Alpha |
 | 28/02/27 | Integration | Integração do satélite + testes de desenvolvimento. | Beta |
 | **31/03/27** | **CONSTRUCTION COMPLETE / DESIGN FREEZE** | Satélite construído e congelado. | Integration |
