@@ -225,7 +225,7 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 | **A3.3** | Compras (tubos 50x50 para ≥ 3 frames + reserva) | Nov/26 | A3.2 | **✅ Concluída em 01/12/26** (issue #55): tubo Al 6060 50,8×50,8 mm × 1,5 m, R$ 78,99; rendimento ~20 frames. |
 | **A3.4** | Usinagem frames IPRJ (meta: ≥ 3 frames) | Dez/26 | A3.3 | Conforme desenho; ≥ 3 unidades. |
 | **A3.5** | Montagem estrutura | Jan/27 | A3.4 | Dentro de tolerância. |
-| **A3.6** | Integração SRAB (Asa3 2 asas) | Fev/27 | A3.5 | Acopl도 e liberado. |
+| **A3.6** | Integração SRAB (Asa3 2 asas) | Fev/27 | A3.5 | Acoplada e liberada. |
 | **A3.7** | Drop tests desenvolvimento | Fev/27 | A3.6 | 3 quedas válidas. |
 | **A3.8** | Teste 4 (~200m Asa3 2 asas) | Fev/27 | A3.6 | Executou/documentado. |
 | **A3.9** | Teste de Ejeção Horizontal (Simulação de Deployer) | Fev/Mar 27 | A3.6, A1.10 | Medição de V_ejeção, T_ejeção, T_antena, T_init e integridade mecânica. |
