@@ -17,6 +17,15 @@ Os diagramas Mermaid renderizam nativamente no GitHub.
 | [Fluxograma-Tarefas.md](Fluxograma-Tarefas.md) | Fluxo de dependências, caminho crítico e gates |
 | [conversa_google_AI_keypoints.md](conversa_google_AI_keypoints.md) | Resumo verificado sobre payload binário/MAVLink e airtime |
 | [Competições.md](Competições.md) | Competições de interesse e prazos |
+| [REFACTOR_PLAN.md](REFACTOR_PLAN.md) | Estratégia de repositórios, `dev-libraries` e consumo por submódulo pinado |
+| [capacidade-s1.md](capacidade-s1.md) | Orçamento bottom-up de capacidade (S1) |
+| [compliance/matriz-compliance-helike-ii.md](../compliance/matriz-compliance-helike-ii.md) | Matriz SCSM Ed.7 → solução → evidência |
+| [compliance/plano-vv-a4-3.md](../compliance/plano-vv-a4-3.md) | Plano V&V: pirâmide, campanhas e rastreabilidade |
+| [compliance/mr-v2-gap-matrix-c1-1.md](../compliance/mr-v2-gap-matrix-c1-1.md) | Gaps do Mission Report v2 vs SCSM Ed.7 |
+| [compliance/achados-abertos-a4-4.md](../compliance/achados-abertos-a4-4.md) | Achados abertos do MR 2026 |
+| [compliance/analise-design-implementation-a4-11.md](../compliance/analise-design-implementation-a4-11.md) | Análise da nota de Design Implementation 2026 |
+| [compliance/confirmacao-score-s5.md](../compliance/confirmacao-score-s5.md) | Confirmação dos requisitos de scoring (S5) |
+| [branding/mission-patch-brief-c2-1.md](../branding/mission-patch-brief-c2-1.md) | Brief do mission patch Helike II (C2.1) |
 
 ## Decisões em destaque
 

@@ -172,6 +172,11 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 | 31/08/27 | Logística | Organização de transporte e checklist de viagem. | Produção |
 | Set/27 | **LASC 2027** | Lançamento. | Logística |
 
+> **Fechamento de dezembro (07/12/2026):** o Alpha de **20/12** é o checkpoint
+> virtual (HAL + mocks + testes de host + loop 5 Hz em QEMU). As tarefas do
+> Alpha com alvo **31/12** são o fechamento de dezembro e **não bloqueiam** o
+> checkpoint; permanecem no milestone Alpha para rastreabilidade.
+
 ---
 
 ### 🛰️ Track A — Helike II (Satélite)

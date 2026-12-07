@@ -114,6 +114,10 @@ e consomem `dev-libraries` por **submódulo pinado**.
 | 15/07/27 | **Mission Report finalizado** |
 | Set/27 | **LASC 2027** |
 
+> **Alpha (20/12/26)** é checkpoint virtual (HAL + mocks + host tests + loop
+> 5 Hz em QEMU). Tarefas com alvo **31/12/26** são fechamento de dezembro e não
+> bloqueiam o checkpoint; ver `docs/planning/pontos_do_setor.md`.
+
 ### 2.4 Tracks e EPICs (issues #12–#27)
 
 | Track | EPICs | Issues |
