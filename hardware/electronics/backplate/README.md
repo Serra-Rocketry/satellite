@@ -2,6 +2,8 @@
 
 > Parte da tarefa **A3.2** (Backplate + circuito AND, EPIC #15).
 > Esquemático: `backplate.kicad_sch` (KiCad 10) · Preview: `backplate-preview.pdf`.
+> **PCB: `backplate.kicad_pcb` — 58 × 64 mm, 1 camada de cobre** (preview: `backplate-pcb-preview.pdf/svg`).
+> DRC: 0 violações, 0 itens desconectados (`kicad-cli pcb drc`, KiCad 10.0.8).
 > **Arquitetura decidida (09/12/26):** o backplate leva **apenas os 2 kill switches**;
 > **MASTER** (GEN 4.3.3) e **RBF** (ECS 9.1.5–7) ficam na **placa de EPS**, na cadeia de
 > alimentação antes do conector de entrada.
@@ -38,11 +40,25 @@ GND ─────────────────────────�
 
 *(MASTER, RBF, LED de power e regulador → placa de EPS.)*
 
+## Layout do PCB
+
+- **Outline:** 0,0 → 58×64 mm (Edge.Cuts). **Furos de fixação no frame:** você adiciona depois
+  — verificar folga ≥ 2 mm dos trilhos roteados (trilhas mais próximas da borda: GND no x=10 e
+  x=46, y=10; margem atual ≥ 10 mm do outline).
+- **KS1 (17, 35.56) e KS2 (41, 35.56), rot 90°** — atuador ao longo de Y = eixo de deslize (Z do
+  deployer). Pads em coluna: pad1 (y=35.56, comum) / pad2 (y=30.48, NO) / pad3 (y=25.4, NC).
+  **⚠ Conferir com multímetro qual pad é o comum antes de soldar** (labels C/NO/NC do footprint).
+- **Pads do switch reduzidos para 1,8×1,8 mm** (pad 2,0 mm em pitch 2,54 gerava solder mask bridge).
+- **Labels C/NO/NC em F.Fab** (no SilkS sobreposto aos pads após rotação).
+- **Roteamento:** 1 camada (F.Cu), 0,8 mm — PWR_IN à esquerda do PWR_IN vertical, GND pelo
+  contorno superior/esquerdo. Sem vias.
+- Conectores J1 (PWR_IN) e J2 (PWR_OUT) na borda superior (y=12,7) — alinhar ao acoplamento
+  com a placa de EPS.
+
 ## Pendências
 
-1. **Placement:** KS no eixo Z, alinhados ao sliding backplate, contato com o PocketQube
-   abaixo / pusher plate (PQB 7.1.10 opção **b**). Alternativa (a): contato direto com os
-   trilhos do deployer — decidir com o lead.
+0. **Preencher os furos de fixação no frame** (você) — e reposicionar os switches/conectores se
+   colidir com os furos; re-rodar DRC depois.
 2. **Footprints no PCB** e conexão física backplate ↔ EPS (avaliar JST vs header p/ vibração).
 3. Placa de EPS: esquematizar BAT → MASTER → RBF → PWR_IN + LED de power (GEN 4.3.3, ECS 9.1.5–7).
 4. Matriz A4.1: PQB 7.1.9–11 → `V` com evidência de bancada; GEN 4.3.3/ECS 9.1.5–7 → evidência na placa de EPS.
