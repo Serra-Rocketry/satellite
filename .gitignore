@@ -26,3 +26,4 @@ bun.lock
 
 # Sistema
 .DS_Store
+*.kicad_prl
