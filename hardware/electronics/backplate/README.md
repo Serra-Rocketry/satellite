@@ -60,8 +60,18 @@ GND ─────────────────────────�
 - **Labels C/NO/NC em F.Fab** (no SilkS sobrepunham os pads após rotação).
 - **Roteamento:** 1 camada (F.Cu), 0,8 mm, sem vias — PWR_IN pelo centro-esquerda,
   PWR_OUT pelo corredor superior + riser direita (x=47), GND pelo contorno inferior (y=62).
-  Conectores J1/J2 na borda inferior (y=58/60,54), fora dos furos de fixação.
+  Conectores J1/J2 **dentro do envelope PQ** (lead: estavam fora): J1 (25; 10,7) e
+  J2 (33; 10,7), pads para a borda inferior — PWR_IN/PWR_OUT nos pads baixos (y=10,7,
+  barramento y=8) e GND nos pads superiores (y=13,24, ligados por cima, y=17).
 - **DRC: 0 violações, 0 desconexões** (KiCad 10.0.8).
+
+## Verificações de furação (CAD)
+
+- O backplate se fixa na face **oposta** às 3 fendas (y = −74,9 do frame). Essa face tem
+  **4× Ø4** em (x_f = 10/40, z = ±16) — se essa for a furação real de fixação (e não o grid
+  M2,5 das paredes), os furos do PCB viram (13/45; 17/47). **Confirmar no CAD antes de usinar.**
+- As 3 fendas (A/B/C) e a janela retangular ficam no lado que NÃO recebe o backplate — sem
+  impacto no PCB.
 
 ## Pendências
 
