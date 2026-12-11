@@ -327,8 +327,8 @@
 		(uuid "e73c5163-9add-4569-a36d-153947c9aff4")
 	)
 	(fp_rect
-		(start -2 -15.5)
-		(end 16 1.5)
+		(start -1 -1)
+		(end 11.2 2)
 		(stroke
 			(width 0.05)
 			(type solid)
@@ -442,7 +442,7 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(at 41.0 35.56 90)
+	(at 41.0 33.56 270)
 	(descr "1A 30V SPDT Micro Switch rated for one million cycles, W12.7xD5.7xH6.6, https://www.helloxkb.com/public/images/pdf/DMX-XXXC-X.pdf")
 	(tags "SPDT endstop limit switch clockwise hook lever XKB DM1-16UC-1")
 	(property "Reference" "KS2"
@@ -631,8 +631,8 @@
 		(uuid "e73c5163-9add-4569-a36d-153947c9aff4")
 	)
 	(fp_rect
-		(start -2 -15.5)
-		(end 16 1.5)
+		(start -1 -1)
+		(end 11.2 2)
 		(stroke
 			(width 0.05)
 			(type solid)
@@ -1456,44 +1456,16 @@
 	)
 	(segment
 		(start 22.0 10.7)
-		(end 22.0 38.1)
+		(end 22.0 32.5)
 		(width 0.8)
 		(layer "F.Cu")
 		(net 1)
 		(uuid "c787f8a2-002d-4ea5-bba1-77d10d645d11")
 	)
-	(segment
-		(start 22.0 38.1)
-		(end 17.0 38.1)
-		(width 0.8)
-		(layer "F.Cu")
-		(net 1)
-		(uuid "d6f9f1be-07c3-4671-86e7-71b3296d90f9")
-	)
-	(segment
-		(start 17.0 38.1)
-		(end 17.0 35.56)
-		(width 0.8)
-		(layer "F.Cu")
-		(net 1)
-		(uuid "8d2cec9e-358e-491f-b6f2-acd7f00823bb")
-	)
-	(segment
-		(start 22.0 38.1)
-		(end 41.0 38.1)
-		(width 0.8)
-		(layer "F.Cu")
-		(net 1)
-		(uuid "c4398977-40ec-4731-b51b-7731d027a92c")
-	)
-	(segment
-		(start 41.0 38.1)
-		(end 41.0 35.56)
-		(width 0.8)
-		(layer "F.Cu")
-		(net 1)
-		(uuid "4944a3ee-6b29-41ff-bc09-6917b9e26805")
-	)
+	
+	
+	
+	
 	(segment
 		(start 17.0 25.4)
 		(end 17.0 8.0)
@@ -1502,22 +1474,10 @@
 		(net 2)
 		(uuid "39a17dac-91f4-4cf0-a15a-f7aff95808fb")
 	)
-	(segment
-		(start 17.0 8.0)
-		(end 41.0 8.0)
-		(width 0.8)
-		(layer "F.Cu")
-		(net 2)
-		(uuid "77760f9f-4fb3-4f14-be91-8b5108296113")
-	)
-	(segment
-		(start 41.0 25.4)
-		(end 41.0 8.0)
-		(width 0.8)
-		(layer "F.Cu")
-		(net 2)
-		(uuid "b8b808c3-9c08-4405-a445-8cf7e9e1a1cb")
-	)
+	
+	
+	
+	
 	(segment
 		(start 33.0 10.7)
 		(end 33.0 8.0)
@@ -1525,6 +1485,62 @@
 		(layer "F.Cu")
 		(net 2)
 		(uuid "16138ea2-0091-4657-bc37-855500ef3173")
+	)
+	(segment
+		(start 22.0 32.5)
+		(end 17.0 32.5)
+		(width 0.8)
+		(layer "F.Cu")
+		(net 1)
+		(uuid "c269d20c-316f-4e76-85a1-00349cf5974a")
+	)
+	(segment
+		(start 17.0 32.5)
+		(end 17.0 35.56)
+		(width 0.8)
+		(layer "F.Cu")
+		(net 1)
+		(uuid "c5edb056-342c-436f-a7d2-a028ba7c1af2")
+	)
+	(segment
+		(start 22.0 32.5)
+		(end 41.0 32.5)
+		(width 0.8)
+		(layer "F.Cu")
+		(net 1)
+		(uuid "1ab532b2-c3e6-4b0c-bbed-c6931cf668a7")
+	)
+	(segment
+		(start 41.0 32.5)
+		(end 41.0 33.56)
+		(width 0.8)
+		(layer "F.Cu")
+		(net 1)
+		(uuid "ad9c0fcc-bac0-492c-a090-5607820a5b62")
+	)
+	(segment
+		(start 41.0 43.72)
+		(end 11.0 43.72)
+		(width 0.8)
+		(layer "F.Cu")
+		(net 2)
+		(uuid "741f6834-182c-4951-abae-7c3244c7b560")
+	)
+	(segment
+		(start 11.0 43.72)
+		(end 11.0 8.0)
+		(width 0.8)
+		(layer "F.Cu")
+		(net 2)
+		(uuid "0085f209-00a2-41d6-968c-d0a0a06c63fc")
+	)
+	(segment
+		(start 11.0 8.0)
+		(end 33.08 8.0)
+		(width 0.8)
+		(layer "F.Cu")
+		(net 2)
+		(uuid "fd284712-1963-4a97-9f20-0bb7a4a3d9b3")
 	)
 	(segment
 		(start 25.0 13.24)
