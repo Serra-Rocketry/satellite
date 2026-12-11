@@ -42,23 +42,31 @@ GND ─────────────────────────�
 
 ## Layout do PCB
 
-- **Outline:** 0,0 → 58×64 mm (Edge.Cuts). **Furos de fixação no frame:** você adiciona depois
-  — verificar folga ≥ 2 mm dos trilhos roteados (trilhas mais próximas da borda: GND no x=10 e
-  x=46, y=10; margem atual ≥ 10 mm do outline).
-- **KS1 (17, 35.56) e KS2 (41, 35.56), rot 90°** — atuador ao longo de Y = eixo de deslize (Z do
-  deployer). Pads em coluna: pad1 (y=35.56, comum) / pad2 (y=30.48, NO) / pad3 (y=25.4, NC).
-  **⚠ Conferir com multímetro qual pad é o comum antes de soldar** (labels C/NO/NC do footprint).
-- **Pads do switch reduzidos para 1,8×1,8 mm** (pad 2,0 mm em pitch 2,54 gerava solder mask bridge).
-- **Labels C/NO/NC em F.Fab** (no SilkS sobreposto aos pads após rotação).
-- **Roteamento:** 1 camada (F.Cu), 0,8 mm — PWR_IN à esquerda do PWR_IN vertical, GND pelo
-  contorno superior/esquerdo. Sem vias.
-- Conectores J1 (PWR_IN) e J2 (PWR_OUT) na borda superior (y=12,7) — alinhar ao acoplamento
-  com a placa de EPS.
+- **Outline:** 0,0 → 58×64 mm (Edge.Cuts).
+- **Orientação (lead, 10/12/26):** o lado de **64 mm fica na direção dos 50 mm** do frame
+  (seção 50,8 × 50); os 58 mm ficam ao longo dos 50,8 mm. Furos extraídos do `frame.STEP`
+  (SolidWorks, 10/12/26).
+- **Furos de fixação (do frame):** 4× **M2,5 (furo PCB 2,7 mm, NPT)** nos cantos —
+  H1 (13,6; 12,0), H2 (13,6; 52,0), H3 (44,6; 12,0), H4 (44,6; 52,0).
+  Mapeamento: grade do frame (x_f = 5/45 mm, y_f = −15,6/+19,4 mm na face z = ±15,4) →
+  PCB centrado na seção do frame (X_pcb = 29 ± 15,4; Y_pcb = 32 + (x_f − 25)).
+  Furos **não metalizados** (sem cobre) — o grid é idêntico nas duas faces do frame,
+  então o lado de montagem não muda as coordenadas.
+- **KS1 (17; 35,56) e KS2 (41; 35,56), rot 90°.** Pads em coluna: pad1 (y=35,56, comum) /
+  pad2 (y=30,48, NO) / pad3 (y=25,4, NC). **⚠ Conferir com multímetro o comum antes de soldar.**
+  ⚠ **Atuação:** com a placa perpendicular ao eixo do deployer, o acionamento vem do
+  PocketQube abaixo/pusher (⊥ à placa) — revisar a orientação/uso de switch lateral no CAD.
+- **Pads do switch reduzidos para 1,8×1,8 mm** (2,0 mm em pitch 2,54 gerava solder mask bridge).
+- **Labels C/NO/NC em F.Fab** (no SilkS sobrepunham os pads após rotação).
+- **Roteamento:** 1 camada (F.Cu), 0,8 mm, sem vias — PWR_IN pelo centro-esquerda,
+  PWR_OUT pelo corredor superior + riser direita (x=47), GND pelo contorno inferior (y=62).
+  Conectores J1/J2 na borda inferior (y=58/60,54), fora dos furos de fixação.
+- **DRC: 0 violações, 0 desconexões** (KiCad 10.0.8).
 
 ## Pendências
 
-0. **Preencher os furos de fixação no frame** (você) — e reposicionar os switches/conectores se
-   colidir com os furos; re-rodar DRC depois.
+1. **Placement:** KS no eixo Z, alinhados ao sliding backplate, contato com o PocketQube
+   abaixo / pusher plate (PQB 7.1.10 opção **b**) — confirmar no CAD 3D do frame.
 2. **Footprints no PCB** e conexão física backplate ↔ EPS (avaliar JST vs header p/ vibração).
 3. Placa de EPS: esquematizar BAT → MASTER → RBF → PWR_IN + LED de power (GEN 4.3.3, ECS 9.1.5–7).
 4. Matriz A4.1: PQB 7.1.9–11 → `V` com evidência de bancada; GEN 4.3.3/ECS 9.1.5–7 → evidência na placa de EPS.
