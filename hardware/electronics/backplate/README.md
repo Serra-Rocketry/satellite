@@ -36,7 +36,7 @@ GND ─────────────────────────�
 | Ref | Valor | Footprint | Qtde |
 |---|---|---|---|
 | SW1, SW2 | KS1 / KS2 | `Button_Switch_THT:SW_XKB_DM1-16UC-1` (mesma do Helike I) | 2 |
-| J1, J2 | PWR_IN / PWR_OUT | `Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical` | 2 |
+| J1 | JST XH 3P horizontal | `Connector_JST:JST_XH_S3B-XH-A_1x03_P2.50mm_Horizontal` | 1 |
 
 *(MASTER, RBF, LED de power e regulador → placa de EPS.)*
 
