@@ -46,21 +46,23 @@ GND ─────────────────────────�
 - **Orientação (lead, 10/12/26):** o lado de **64 mm fica na direção dos 50 mm** do frame
   (seção 50,8 × 50); os 58 mm ficam ao longo dos 50,8 mm. Furos extraídos do `frame.STEP`
   (SolidWorks, 10/12/26).
-- **Orientação (lead, 11/12/26): PCB girado 90° vs v3** — X_pcb (58) ao longo do frame X (50) e
-  Y_pcb (64) ao longo do Z (50,8). Mapeamento: X_pcb = 29 + (x_f − 25); Y_pcb = 32 + z_f.
-- **Furos de fixação (do frame):** 4× **M2,5 (furo PCB 2,7 mm, NPT)** —
-  H1 (9; 16,6), H2 (9; 47,4), H3 (49; 16,6), H4 (49; 47,4) — do grid x_f 5/45, z_f ±15,4.
-  Furos **não metalizados** (sem cobre).
-- **KS1 (20; 36) rot 90° e KS2 (38; 28) rot 270°** — mesma direção (colunas em Y), **sentidos
-  opostos** (alavancas espelhadas, conforme CAD). Pads: pad1 comum / pad2 NO / pad3 NC.
-  **⚠ Conferir com multímetro o comum antes de soldar.**
+- **Furos de fixação (do frame):** 4× **M2,5 (furo PCB 2,7 mm, NPT)** nos cantos —
+  H1 (13,6; 12,0), H2 (13,6; 52,0), H3 (44,6; 12,0), H4 (44,6; 52,0).
+  Mapeamento: grade do frame (x_f = 5/45 mm, y_f = −15,6/+19,4 mm na face z = ±15,4) →
+  PCB centrado na seção do frame (X_pcb = 29 ± 15,4; Y_pcb = 32 + (x_f − 25)).
+  Furos **não metalizados** (sem cobre) — o grid é idêntico nas duas faces do frame,
+  então o lado de montagem não muda as coordenadas.
+- **KS1 (17; 35,56) e KS2 (41; 35,56), rot 90°.** Pads em coluna: pad1 (y=35,56, comum) /
+  pad2 (y=30,48, NO) / pad3 (y=25,4, NC). **⚠ Conferir com multímetro o comum antes de soldar.**
+  ⚠ **Atuação:** com a placa perpendicular ao eixo do deployer, o acionamento vem do
+  PocketQube abaixo/pusher (⊥ à placa) — revisar a orientação/uso de switch lateral no CAD.
 - **Pads do switch reduzidos para 1,8×1,8 mm** (2,0 mm em pitch 2,54 gerava solder mask bridge).
 - **Labels C/NO/NC em F.Fab** (no SilkS sobrepunham os pads após rotação).
 - **Roteamento:** 1 camada (F.Cu), 0,8 mm, sem vias — PWR_IN pelo centro-esquerda,
   PWR_OUT pelo corredor superior + riser direita (x=47), GND pelo contorno inferior (y=62).
-  Conectores dentro do envelope PQ: **J1 (7,7; 8)** à esquerda (GND pad baixo → rail x=3;
-  PWR_IN pad de cima → coluna x=12,78) e **J2 (40; 48)** à direita (PWR_OUT via riser x=44;
-  GND no rail y=50,54). Roteamento 1 camada F.Cu 0,8 mm, sem vias.
+  Conectores J1/J2 **dentro do envelope PQ** (lead: estavam fora): J1 (25; 10,7) e
+  J2 (33; 10,7), pads para a borda inferior — PWR_IN/PWR_OUT nos pads baixos (y=10,7,
+  barramento y=8) e GND nos pads superiores (y=13,24, ligados por cima, y=17).
 - **DRC: 0 violações, 0 desconexões** (KiCad 10.0.8).
 
 ## Verificações de furação (CAD)
