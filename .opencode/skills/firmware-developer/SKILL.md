@@ -27,7 +27,7 @@ com os componentes do `dev-libraries`.
 |---|---|
 | MCU | ESP32-S3 (S3FH4R2): dual-core LX7 240 MHz, 512 KB SRAM, 2 MB PSRAM, 4 MB flash |
 | Framework | ESP-IDF/FreeRTOS (`framework = espidf` no PlatformIO) |
-| Sensores | NEO-M8N (UART), BME280 (satélite), BMP280/BMP390 (foguete), ICM20602 (I2C/SPI), RFM95W (SPI), MicroSD (SPI) |
+| Sensores | NEO-M8N (UART), BME280 (satélite), BMP280/BMP390 (foguete), LSM6DS3 (I2C/SPI), RFM95W (SPI), MicroSD (SPI) |
 | Comunicação | MAVLink 2 sobre LoRa; dialect XML como fonte única |
 | Storage | MicroSD primário + fallback LittleFS |
 | Drivers | Componentes puros do `dev-libraries` (`embedded/components/<modelo>/`) |
@@ -130,7 +130,7 @@ void telemetry_task(void *arg)
 
 - Use `i2c_master_bus_handle_t` + device handles; não compartilhe handle sem controle.
 - Valide `whoami`/ID do sensor no `init`.
-- Sensores no mesmo barramento: endereços distintos (BME280 0x76/0x77, ICM20602 0x69).
+- Sensores no mesmo barramento: endereços distintos (BME280 0x76/0x77, LSM6DS3 0x6A/0x6B).
 
 ### SPI (compartilhado)
 

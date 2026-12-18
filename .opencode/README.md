@@ -87,7 +87,7 @@ Detalhes e RACI: [`TEAM.md`](TEAM.md).
 
 - **MCU:** ESP32-S3 (S3FH4R2), dual-core, 512 KB SRAM, 2 MB PSRAM, 4 MB flash.
 - **Firmware:** ESP-IDF/FreeRTOS; sem Arduino.
-- **Sensores:** NEO-M8N, BME280 (satélite), BMP280/BMP390 (foguete), ICM20602, RFM95W, MicroSD.
+- **Sensores:** NEO-M8N, BME280 (satélite), BMP280/BMP390 (foguete), LSM6DS3 (D11), RFM95W, MicroSD.
 - **Comunicação:** MAVLink 2 sobre LoRa; dialect XML como fonte única.
 - **Storage:** MicroSD primário + fallback LittleFS.
 - **Bibliotecas:** `dev-libraries` por submódulo pinado.

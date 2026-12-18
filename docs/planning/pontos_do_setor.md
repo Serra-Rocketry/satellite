@@ -34,7 +34,7 @@ Algumas coisas podem ser melhoradas do Helike para o Helike II. Nossos principal
 **Arquitetura do Helike II (revisada em 01/12/2026):**
 
 - **MCU:** ESP32-S3 (S3FH4R2 — dual-core Xtensa LX7 @ 240 MHz, 512 KB SRAM, 2 MB PSRAM quad, 4 MB flash), alinhado ao drone (S3).
-- **Sensores:** GPS **NEO-M8N**; barômetros **BMP280/BMP390** (foguete) e **BME280** (satélite — higrômetro obrigatório); IMU **ICM20602**; rádio **RFM95W**; armazenamento **MicroSD com fallback LittleFS**.
+- **Sensores:** GPS **NEO-M8N**; barômetros **BMP280/BMP390** (foguete) e **BME280** (satélite — higrômetro obrigatório); IMU **LSM6DS3** (decisão D11, 12/12/26 — substitui o ICM20602); rádio **RFM95W**; armazenamento **MicroSD com fallback LittleFS**.
 - **Firmware:** reescrito do zero em ESP-IDF/FreeRTOS (sem reaproveitar `lib/calc`; preservar vetores de teste e especificações de apogeu, vz/EMA e validação de faixas).
 - **Repositórios:** produtos separados (`satellite`, `flight-computer`) consumindo `dev-libraries` por submódulo; Helike I congelado por tag.
 
@@ -108,6 +108,7 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 | **D8** | Onde vive o componente MAVLink | ⏳ **Dialect começa no satélite; issue/componente em `dev-libraries` depois** | Fonte única do XML consumida por satélite, foguete, drone e solo. | A0.4, A2.1, A2.2 |
 | **D9** | Storage do Helike II | ✅ **Decidido: MicroSD primário + fallback LittleFS** | Revê o ADR-003 (LittleFS-only) para o Helike II. | A1.7 |
 | **D10** | Naming dos componentes | ✅ **Decidido: seguir as issues #7–#12 (`<modelo>/`)** | Renomear o único componente existente `sensor_lsm6ds3` → `lsm6ds3`. | A0.2 |
+| **D11** | IMU do satélite | ✅ **Decidido: LSM6DS3 substitui o ICM-20602** (12/12/26) | Sem oferta BR do ICM-20602; LSM6DS3 tem preço BR (Curto Circuito, R$ 22,00, esgotado na data — evidência na cotação C6.2), ~R$ 7 no AliExpress, menor consumo (~1 mA) e o `dev-libraries` já nomeia o componente `lsm6ds3` (D10). | A0.3, A1.4, C6.2 |
 
 ---
 
@@ -161,7 +162,7 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 | 27/10/26 | 4ª Revisão | Gantt geral + Diagrama de Rede (precedência). | 3ª |
 | 03/11/26 | 5ª Revisão | Validação final, LARA e mapeamento de insumos. | 4ª |
 | 30/11/26 | Kickoff | Refactor plan, compras e matriz de compliance. | 5ª |
-| 20/12/26 | **Alpha** | Componentes base em `dev-libraries` (BME280, ICM20602, NEO-M8N, MicroSD, RFM95W) com exemplos; `helike-ii` consumindo via submódulo; logging + loop 5 Hz; LoRa/MAVLink 2 básico. **Entrega virtual (re-baseada 03/12/26, sem hardware este ano):** HAL + mocks com testes de host no CI + loop 5 Hz rodando em QEMU; sem Wokwi/demo de hardware — RSSI, PER e airtime ficam pendentes p/ hardware real. Critério revisado com o lead. | A0.1–A0.3, A1.1–A1.8, A2.1–A2.3, A3 |
+| 20/12/26 | **Alpha** | Componentes base em `dev-libraries` (BME280, LSM6DS3 — D11, NEO-M8N, MicroSD, RFM95W) com exemplos; `helike-ii` consumindo via submódulo; logging + loop 5 Hz; LoRa/MAVLink 2 básico. **Entrega virtual (re-baseada 03/12/26, sem hardware este ano):** HAL + mocks com testes de host no CI + loop 5 Hz rodando em QEMU; sem Wokwi/demo de hardware — RSSI, PER e airtime ficam pendentes p/ hardware real. Critério revisado com o lead. | A0.1–A0.3, A1.1–A1.8, A2.1–A2.3, A3 |
 | 31/01/27 | Beta | Firmware core estável + drone voando em bancada. | Alpha |
 | 28/02/27 | Integration | Integração do satélite + testes de desenvolvimento. | Beta |
 | **31/03/27** | **CONSTRUCTION COMPLETE / DESIGN FREEZE** | Satélite construído e congelado. | Integration |
@@ -187,7 +188,7 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 |---|---|---|---|---|
 | **A0.1** | Reconciliar local×origin; descartar `embedded/arduino/`; KiCad = origin; manter `tools/scan` e `docs` | Dez/26 | - | Repo limpo e sincronizado. |
 | **A0.2** | Fixar convenção de nomes (seguir issues #7–#12) e renomear `sensor_lsm6ds3` → `lsm6ds3` | Dez/26 | A0.1 | `embedded/README.md` atualizado. |
-| **A0.3** | Implementar componentes #7–#12 (NEO-M8N, BMP280, BMP390, ICM20602, RFM95W, MicroSD) + **BME280** | Dez/26 | A0.2 | Exemplos `test_<modelo>` funcionais. |
+| **A0.3** | Implementar componentes #7–#12 (NEO-M8N, BMP280, BMP390, **LSM6DS3** — D11 substitui ICM20602, RFM95W, MicroSD) + **BME280** | Dez/26 | A0.2 | Exemplos `test_<modelo>` funcionais. |
 | **A0.4** | Abrir issue/componente **MAVLink/telemetria** (dialect XML + codec) | Jan/27 | A2.1 | Componente compilando. |
 | **A0.5** | CI dos componentes + exemplos (`pio run -d examples/*`) | Jan/27 | A0.3 | Pipeline verde. |
 | **A0.6** | Tag `v0.1.0` + política de pin por submódulo | Jan/27 | A0.5 | Tag e submódulo pinados nos produtos. |
@@ -199,7 +200,7 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 | **A1.1** | Setup ESP-IDF via PlatformIO (`framework = espidf`) + estrutura + Kconfig; target **ESP32-S3 (S3FH4R2)**; consumir `dev-libraries` via submódulo | Dez/26 | - | `pio run` ok para ESP32-S3. |
 | **A1.2** | Wrapper de logging (`esp_log`) | Dez/26 | A1.1 | Substitui todos os `Serial.print`. |
 | **A1.3** | Sensores de pressão: **BME280** (satélite) + BMP280/BMP390 (foguete), via `dev-libraries` | Dez/26 | A1.1, A0.3 | Leitura + umidade sem erros. |
-| **A1.4** | **ICM20602** via `dev-libraries` — decidir I2C ou SPI e documentar | Dez/26 | A1.1, A0.3 | Accel/gyro validados. |
+| **A1.4** | **LSM6DS3** via `dev-libraries` (D11, 12/12/26 — substitui o ICM-20602) — decidir I2C ou SPI e documentar | Dez/26 | A1.1, A0.3 | Accel/gyro validados. |
 | **A1.5** | SPI compartilhado (**MicroSD + RFM95W**) via `dev-libraries` | Dez/26 | A1.1, A0.3 | Transações atômicas, sem corrupção. |
 | **A1.6** | Driver **NEO-M8N** (NMEA GGA/RMC + checksum) via `dev-libraries` | Dez/26 | A1.1, A0.3 | Fix válido. |
 | **A1.7** | **MicroSD primário + fallback LittleFS** (D9) | Dez/26 | A1.5 | CSV com fallback funcional. |

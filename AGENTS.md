@@ -74,7 +74,7 @@ e consomem `dev-libraries` por **submódulo pinado**.
 | MCU | **ESP32-S3 (S3FH4R2)** — dual-core Xtensa LX7 @ 240 MHz, 512 KB SRAM, 2 MB PSRAM quad, 4 MB flash |
 | Firmware | **ESP-IDF/FreeRTOS**, sem Arduino; reescrita do zero |
 | Build | **PlatformIO `framework = espidf`** no Alpha; `idf.py` no produto |
-| Sensores | GPS **NEO-M8N**; **BME280** (satélite, higrômetro obrigatório); **BMP280/BMP390** (foguete); IMU **ICM20602**; rádio **RFM95W** |
+| Sensores | GPS **NEO-M8N**; **BME280** (satélite, higrômetro obrigatório); **BMP280/BMP390** (foguete); IMU **LSM6DS3** (D11); rádio **RFM95W** |
 | Storage | **MicroSD primário + fallback LittleFS** (D9, revê ADR-003) |
 | Comunicação | **MAVLink 2 sobre LoRa**; dialect XML como fonte única |
 | Bibliotecas | `dev-libraries` via **submódulo pinado**; componentes ESP-IDF puros |

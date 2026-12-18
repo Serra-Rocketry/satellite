@@ -20,7 +20,7 @@ flowchart TD
         A1_1["A1.1 Setup PIO espidf + S3<br>+ Kconfig + submódulo (Dez/26)"]
         A1_2["A1.2 Wrapper logging<br>(Dez/26)"]
         A1_3["A1.3 BME280 via dev-libraries (Dez/26)"]
-        A1_4["A1.4 ICM20602 via dev-libraries (Dez/26)"]
+        A1_4["A1.4 LSM6DS3 via dev-libraries (Dez/26)"]
         A1_5["A1.5 SPI compartilhado<br>MicroSD+RFM95W (Dez/26)"]
         A1_6["A1.6 Driver NEO-M8N (Dez/26)"]
         A1_7["A1.7 MicroSD + fallback LittleFS (Dez/26)"]

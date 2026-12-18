@@ -67,7 +67,7 @@ condições/Passos/Resultado esperado/Evidência). Prioridade: `C`=Critical,
 
 | ID | Caso | Requisito | Critério | Evidência | Tarefa |
 |---|---|---|---|---|---|
-| TC-300..305 | Drivers: BME280, BMP280/390, ICM20602, NEO-M8N, RFM95W (RegVersion), MicroSD/LittleFS | SAT 1.1.2, GEN 4.2 | leitura válida; erro tratado (`esp_err_t`) | log CI | A0.3, A1.3–A1.6 |
+| TC-300..305 | Drivers: BME280, BMP280/390, LSM6DS3 (D11), NEO-M8N, RFM95W (RegVersion), MicroSD/LittleFS | SAT 1.1.2, GEN 4.2 | leitura válida; erro tratado (`esp_err_t`) | log CI | A0.3, A1.3–A1.6 |
 | TC-306 | SPI compartilhado (SD + RFM95W): transações atômicas | — | sem corrupção sob tráfego concorrente | log CI | A1.5 |
 
 ### 4.4 HIL/bancada (procedimento + wiring + aceite documentados)
