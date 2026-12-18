@@ -88,7 +88,7 @@ technologies:
     - NEO-M8N
     - BME280
     - BMP280/BMP390
-    - ICM20602
+    - LSM6DS3
     - MicroSD
   language: [c, cpp]
   framework: [esp-idf, freertos]

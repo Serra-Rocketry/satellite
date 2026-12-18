@@ -45,7 +45,7 @@ Regras do componente (issues #1–#12):
 - **Naming**: diretório = nome do chip, sem prefixo (`bme280/`, `neo_m8n/`,
   `rfm95w/`) — decisão D10; renomear `sensor_lsm6ds3` → `lsm6ds3` (A0.2).
 - Componentes planejados: NEO-M8N (#7), BMP280 (#8), BMP390 (#9), RFM95W (#10),
-  MicroSD (#11), ICM20602 (#12) + **BME280** (satélite, higrômetro obrigatório)
+  MicroSD (#11), LSM6DS3 (#12, D11 — substitui o ICM20602) + **BME280** (satélite, higrômetro obrigatório)
   e o componente MAVLink/telemetria (A0.4 — nasce no satélite, migra depois, D8).
 - Cada componente entra com **exemplo `test_<modelo>` funcionando** e CI
   compilando os exemplos (A0.5).
