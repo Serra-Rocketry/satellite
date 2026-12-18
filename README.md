@@ -19,3 +19,11 @@ acontece na branch `dev`, integrada na `main`.
 
 - [Planejamento do Helike II](docs/planning/README.md) — decisões, Gantts, fluxograma e riscos
 - [`dev-libraries`](https://github.com/Serra-Rocketry/dev-libraries) — componentes ESP-IDF compartilhados
+
+## Firmware
+
+Projeto PlatformIO ESP-IDF em `firmware/` (env `helike_s3`, alvo ESP32-S3):
+
+```bash
+pio run -d firmware -e helike_s3
+```

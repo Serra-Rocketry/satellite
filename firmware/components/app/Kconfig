@@ -1,0 +1,19 @@
+menu "Helike II App"
+
+    config HELIKE_APP_LOOP_HZ
+        int "Taxa do loop principal (Hz)"
+        range 1 20
+        default 5
+        help
+            Frequência do ciclo principal do satélite. O padrão é 5 Hz
+            (janela de 200 ms); reduza apenas para bring-up ou teste.
+
+    config HELIKE_APP_TX_MAX_HZ
+        int "Taxa máxima de transmissão LoRa (Hz)"
+        range 1 5
+        default 1
+        help
+            Limite de transmissão enquanto a decisão D2 (SF/CR/taxa) não
+            for recalculada. Manter em 1 Hz com SF7/CR 4/5.
+
+endmenu

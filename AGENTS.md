@@ -171,15 +171,15 @@ ci: adiciona build dos exemplos do dev-libraries
 
 ### 3.4 Build e testes
 
-**Helike II (a partir de A1.1):** ainda não há `platformio.ini` neste branch.
-Quando criado, o alvo é ESP32-S3 (S3FH4R2), `framework = espidf`,
-`board_build.flash_size = 4MB` e PSRAM quad em `sdkconfig.defaults`.
-Não invente nome de env: confira `platformio.ini` antes de rodar.
+**Helike II (a partir de A1.1):** projeto em `firmware/` (PlatformIO
+`framework = espidf`, env `helike_s3`), alvo ESP32-S3 (S3FH4R2),
+`board_build.flash_size = 4MB`, PSRAM quad 2 MB e console USB Serial/JTAG em
+`sdkconfig.defaults`.
 
 ```bash
-# Placeholder — confirmar o env real em platformio.ini (A1.1)
-pio run
-pio run -t upload --upload-port /dev/ttyACM0
+pio run -d firmware -e helike_s3
+pio run -d firmware -e helike_s3 -t upload --upload-port /dev/ttyACM0
+pio device monitor -d firmware -p /dev/ttyACM0 -b 115200
 ```
 
 **`dev-libraries`:**
