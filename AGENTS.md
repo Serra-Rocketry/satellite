@@ -174,9 +174,10 @@ ci: adiciona build dos exemplos do dev-libraries
 **Helike II (a partir de A1.1):** projeto em `firmware/` (PlatformIO
 `framework = espidf`, env `helike_s3`), alvo ESP32-S3 (S3FH4R2),
 `board_build.flash_size = 4MB`, PSRAM quad 2 MB e console USB Serial/JTAG em
-`sdkconfig.defaults`.
+`sdkconfig.defaults`. Inicialize o submódulo antes do primeiro build:
 
 ```bash
+git submodule update --init --recursive
 pio run -d firmware -e helike_s3
 pio run -d firmware -e helike_s3 -t upload --upload-port /dev/ttyACM0
 pio device monitor -d firmware -p /dev/ttyACM0 -b 115200

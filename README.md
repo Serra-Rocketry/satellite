@@ -22,8 +22,10 @@ acontece na branch `dev`, integrada na `main`.
 
 ## Firmware
 
-Projeto PlatformIO ESP-IDF em `firmware/` (env `helike_s3`, alvo ESP32-S3):
+Projeto PlatformIO ESP-IDF em `firmware/` (env `helike_s3`, alvo ESP32-S3).
+Inicialize o submódulo e compile:
 
 ```bash
+git submodule update --init --recursive
 pio run -d firmware -e helike_s3
 ```
