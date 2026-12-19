@@ -1,5 +1,7 @@
 # Satellite — Serra Rocketry
 
+[![firmware-ci](https://github.com/Serra-Rocketry/satellite/actions/workflows/firmware-ci.yml/badge.svg?branch=dev)](https://github.com/Serra-Rocketry/satellite/actions/workflows/firmware-ci.yml)
+
 Repositório do subsistema de satélite da Serra Rocketry.
 
 ## Missões

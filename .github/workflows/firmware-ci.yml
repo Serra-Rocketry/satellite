@@ -42,7 +42,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Checkout (com submódulo pinado)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
@@ -59,13 +59,13 @@ jobs:
 
       - name: Setup Python
         if: steps.firmware.outputs.present == 'true'
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: Cache PlatformIO
         if: steps.firmware.outputs.present == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.platformio/.cache
@@ -91,7 +91,7 @@ jobs:
 
       - name: Registra artefatos de evidência
         if: steps.firmware.outputs.present == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: firmware-helike_s3
           path: |
@@ -106,7 +106,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Compara pin do submódulo com a última tag do dev-libraries
         run: |
