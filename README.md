@@ -1,5 +1,7 @@
 # Satellite — Serra Rocketry
 
+[![firmware-ci](https://github.com/Serra-Rocketry/satellite/actions/workflows/firmware-ci.yml/badge.svg?branch=dev)](https://github.com/Serra-Rocketry/satellite/actions/workflows/firmware-ci.yml)
+
 Repositório do subsistema de satélite da Serra Rocketry.
 
 ## Missões
@@ -19,3 +21,13 @@ acontece na branch `dev`, integrada na `main`.
 
 - [Planejamento do Helike II](docs/planning/README.md) — decisões, Gantts, fluxograma e riscos
 - [`dev-libraries`](https://github.com/Serra-Rocketry/dev-libraries) — componentes ESP-IDF compartilhados
+
+## Firmware
+
+Projeto PlatformIO ESP-IDF em `firmware/` (env `helike_s3`, alvo ESP32-S3).
+Inicialize o submódulo e compile:
+
+```bash
+git submodule update --init --recursive
+pio run -d firmware -e helike_s3
+```

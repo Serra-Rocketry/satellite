@@ -171,16 +171,22 @@ ci: adiciona build dos exemplos do dev-libraries
 
 ### 3.4 Build e testes
 
-**Helike II (a partir de A1.1):** ainda não há `platformio.ini` neste branch.
-Quando criado, o alvo é ESP32-S3 (S3FH4R2), `framework = espidf`,
-`board_build.flash_size = 4MB` e PSRAM quad em `sdkconfig.defaults`.
-Não invente nome de env: confira `platformio.ini` antes de rodar.
+**Helike II (a partir de A1.1):** projeto em `firmware/` (PlatformIO
+`framework = espidf`, env `helike_s3`), alvo ESP32-S3 (S3FH4R2),
+`board_build.flash_size = 4MB`, PSRAM quad 2 MB e console USB Serial/JTAG em
+`sdkconfig.defaults`. Inicialize o submódulo antes do primeiro build:
 
 ```bash
-# Placeholder — confirmar o env real em platformio.ini (A1.1)
-pio run
-pio run -t upload --upload-port /dev/ttyACM0
+git submodule update --init --recursive
+pio run -d firmware -e helike_s3
+pio run -d firmware -e helike_s3 -t upload --upload-port /dev/ttyACM0
+pio device monitor -d firmware -p /dev/ttyACM0 -b 115200
 ```
+
+**CI:** `.github/workflows/firmware-ci.yml` roda em PRs/pushes para `dev`/`main`,
+compila `helike_s3`, executa `pio check` e publica `firmware.bin`/`firmware.elf`
+por 14 dias. O job `drift-canary` compara o pin do submódulo com a última tag do
+`dev-libraries` (cron semanal e `workflow_dispatch`).
 
 **`dev-libraries`:**
 

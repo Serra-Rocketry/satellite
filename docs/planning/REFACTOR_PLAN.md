@@ -75,7 +75,7 @@ Regras do componente (issues #1–#12):
 satellite/
 ├── external/dev-libraries/       # submódulo pinado
 ├── hardware/                     # CAD/mecânica (chassis/), eletrônica
-├── firmware/  (a criar em A1.1)  # projeto PlatformIO espidf, target S3
+├── firmware/                     # projeto PlatformIO espidf, target S3
 ├── docs/
 │   ├── planning/                 # fonte de verdade de gestão
 │   └── compliance/               # matriz A4.1, V&V, auditorias
