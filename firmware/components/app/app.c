@@ -5,6 +5,10 @@
 #include "esp_log.h"
 #include "sdkconfig.h"
 
+#if CONFIG_HELIKE_APP_TX_MAX_HZ > 1
+#error "D2: TX acima de 1 Hz bloqueada até recalcular SF/CR (A2.4/A2.5)"
+#endif
+
 static const char *TAG = "helii_app";
 static bool _iniciado;
 

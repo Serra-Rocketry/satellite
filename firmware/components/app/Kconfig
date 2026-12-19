@@ -10,10 +10,11 @@ menu "Helike II App"
 
     config HELIKE_APP_TX_MAX_HZ
         int "Taxa máxima de transmissão LoRa (Hz)"
-        range 1 5
+        range 1 1
         default 1
         help
-            Limite de transmissão enquanto a decisão D2 (SF/CR/taxa) não
-            for recalculada. Manter em 1 Hz com SF7/CR 4/5.
+            D2 adiada: TX limitada a 1 Hz (SF7/CR 4/5) até recalcular
+            SF/CR/taxa em A2.4/A2.5. O range fixo é o guard do gate D2;
+            ampliar somente após a decisão e atualizar a documentação.
 
 endmenu
