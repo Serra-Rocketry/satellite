@@ -1,0 +1,146 @@
+# CI do Helike II — build do firmware (PlatformIO ESP-IDF), lint estático
+# e canário de drift do submódulo `external/dev-libraries`.
+#
+# Requisitos de origem (docs/planning/pontos_do_setor.md):
+#   - A5.5: CI (build+lint) dos produtos.
+#   - Risco "Drift entre dev-libraries e produtos": submódulo pinado + CI canário.
+#
+# O job de build é pulado com aviso se `firmware/platformio.ini` não existir
+# (ex.: commits de hardware/docs antes do merge da A1.1).
+
+name: firmware-ci
+
+on:
+  push:
+    branches: [dev, main]
+    paths:
+      - ".github/workflows/firmware-ci.yml"
+      - "firmware/**"
+      - "external/dev-libraries"
+  pull_request:
+    branches: [dev, main]
+    paths:
+      - ".github/workflows/firmware-ci.yml"
+      - "firmware/**"
+      - "external/dev-libraries"
+  # Canário de drift roda em cron semanal (segundas, 09:00 UTC).
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build (helike_s3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout (com submódulo pinado)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Verifica presença do projeto de firmware
+        id: firmware
+        run: |
+          if [ -f firmware/platformio.ini ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+            grep -q "^\[env:helike_s3\]" firmware/platformio.ini
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "AVISO: firmware/platformio.ini não existe neste ref — job pulado."
+          fi
+
+      - name: Setup Python
+        if: steps.firmware.outputs.present == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache PlatformIO
+        if: steps.firmware.outputs.present == 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio/.cache
+            ~/.platformio/packages
+            ~/.platformio/platforms
+            ~/.platformio/lib
+          key: pio-espidf-${{ runner.os }}-${{ hashFiles('firmware/platformio.ini') }}
+          restore-keys: pio-espidf-${{ runner.os }}-
+
+      - name: Instala PlatformIO
+        if: steps.firmware.outputs.present == 'true'
+        run: |
+          pipx install platformio
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Compila o firmware
+        if: steps.firmware.outputs.present == 'true'
+        run: pio run -d firmware -e helike_s3
+
+      - name: Lint estático (cppcheck)
+        if: steps.firmware.outputs.present == 'true'
+        run: pio check -d firmware -e helike_s3 --severity=high
+
+      - name: Registra artefatos de evidência
+        if: steps.firmware.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-helike_s3
+          path: |
+            firmware/.pio/build/helike_s3/firmware.bin
+            firmware/.pio/build/helike_s3/firmware.elf
+          retention-days: 14
+          if-no-files-found: error
+
+  drift-canary:
+    name: canário de drift (dev-libraries)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compara pin do submódulo com a última tag do dev-libraries
+        run: |
+          if [ ! -f .gitmodules ]; then
+            echo "Sem submódulo neste ref — nada a comparar."
+            exit 0
+          fi
+          PIN=$(git -C external/dev-libraries rev-parse HEAD 2>/dev/null \
+            || git ls-tree HEAD external/dev-libraries --object-only)
+          if [ -z "$PIN" ]; then
+            echo "::error::submódulo external/dev-libraries sem pin válido."
+            exit 1
+          fi
+          TAGS=$(gh api "repos/Serra-Rocketry/dev-libraries/tags?per_page=15" \
+            --jq '.[].name' 2>/dev/null || true)
+          if [ -z "$TAGS" ]; then
+            echo "AVISO: nenhuma tag publicada em dev-libraries ainda (v0.1.0 pendente)."
+            exit 0
+          fi
+          LATEST=$(echo "$TAGS" | head -n1)
+          REF_TYPE=$(gh api "repos/Serra-Rocketry/dev-libraries/git/ref/tags/$LATEST" \
+            --jq '.object.type')
+          TAG_SHA=$(gh api "repos/Serra-Rocketry/dev-libraries/git/ref/tags/$LATEST" \
+            --jq '.object.sha')
+          if [ "$REF_TYPE" = "tag" ]; then
+            TAG_SHA=$(gh api "repos/Serra-Rocketry/dev-libraries/git/tags/$TAG_SHA" \
+              --jq '.object.sha')
+          fi
+          echo "Pin atual:  $PIN"
+          echo "Última tag: $LATEST ($TAG_SHA)"
+          if [ "$PIN" = "$TAG_SHA" ]; then
+            echo "OK: submódulo pinado na última tag ($LATEST)."
+          else
+            echo "::warning::pin do submódulo ($PIN) difere da última tag dev-libraries ($LATEST, $TAG_SHA). Atualizar em janela controlada (ver matriz de riscos A0)."
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
