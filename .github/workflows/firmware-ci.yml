@@ -36,6 +36,109 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  host-tests:
+    name: testes de host (Unity/native)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout (com submódulo pinado)
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Cache PlatformIO (native)
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.platformio/.cache
+            ~/.platformio/platforms
+            ~/.platformio/packages
+          key: pio-native-${{ runner.os }}-${{ hashFiles('firmware/platformio.ini') }}
+          restore-keys: pio-native-${{ runner.os }}-
+
+      - name: Instala PlatformIO
+        run: |
+          pipx install platformio
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Roda testes de host (vetores Helike I + TC-200/201)
+        run: |
+          set -o pipefail
+          pio test -d firmware -e native 2>&1 | tee host-tests.log
+
+      - name: Registra evidência dos testes de host
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: host-tests-native
+          path: host-tests.log
+          retention-days: 14
+          if-no-files-found: warn
+
+  qemu-baseline:
+    name: baseline QEMU (loop 5 Hz)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout (com submódulo pinado)
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Cache PlatformIO (espidf)
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.platformio/.cache
+            ~/.platformio/packages
+            ~/.platformio/platforms
+            ~/.platformio/lib
+          key: pio-espidf-${{ runner.os }}-${{ hashFiles('firmware/platformio.ini') }}
+          restore-keys: pio-espidf-${{ runner.os }}-
+
+      - name: Cache QEMU Xtensa (Espressif)
+        uses: actions/cache@v6
+        with:
+          path: ~/.espressif/tools/qemu-xtensa
+          key: qemu-xtensa-${{ runner.os }}-esp_develop_9.0.0_20240606
+
+      - name: Instala PlatformIO
+        run: |
+          pipx install platformio
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Instala QEMU Xtensa e libslirp
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libslirp0
+          python3 ~/.platformio/packages/framework-espidf/tools/idf_tools.py \
+            install qemu-xtensa
+
+      - name: Compila o firmware para o perfil QEMU
+        run: pio run -d firmware -e qemu_s3
+
+      - name: Roda baseline 5 Hz e valida jitter
+        run: QEMU_SKIP_BUILD=1 firmware/tools/run_qemu_baseline.sh
+
+      - name: Registra evidência do baseline QEMU
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: qemu-baseline-5hz
+          path: firmware/.pio/qemu/baseline.log
+          retention-days: 14
+          if-no-files-found: warn
+
   build:
     name: build (helike_s3)
     runs-on: ubuntu-latest

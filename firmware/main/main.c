@@ -20,7 +20,7 @@ void app_main(void)
     TickType_t ultimo_despertar = xTaskGetTickCount();
 
     for (;;) {
-        helike_app_step();
         vTaskDelayUntil(&ultimo_despertar, periodo);
+        helike_app_step();
     }
 }

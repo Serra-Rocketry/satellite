@@ -181,11 +181,14 @@ git submodule update --init --recursive
 pio run -d firmware -e helike_s3
 pio run -d firmware -e helike_s3 -t upload --upload-port /dev/ttyACM0
 pio device monitor -d firmware -p /dev/ttyACM0 -b 115200
+pio test -d firmware -e native        # testes de host (Unity)
+firmware/tools/run_qemu_baseline.sh   # loop 5 Hz no QEMU (perfil qemu_s3)
 ```
 
 **CI:** `.github/workflows/firmware-ci.yml` roda em PRs/pushes para `dev`/`main`,
+executa testes de host (`host-tests`), baseline 5 Hz em QEMU (`qemu-baseline`),
 compila `helike_s3`, executa `pio check` e publica `firmware.bin`/`firmware.elf`
-por 14 dias. O job `drift-canary` compara o pin do submódulo com a última tag do
+e os logs de evidência por 14 dias. O job `drift-canary` compara o pin do submódulo com a última tag do
 `dev-libraries` (cron semanal e `workflow_dispatch`).
 
 **`dev-libraries`:**

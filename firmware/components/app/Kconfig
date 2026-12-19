@@ -17,4 +17,19 @@ menu "Helike II App"
             SF/CR/taxa em A2.4/A2.5. O range fixo é o guard do gate D2;
             ampliar somente após a decisão e atualizar a documentação.
 
+    choice HELIKE_APP_HAL_BACKEND
+        prompt "Backend da HAL no Alpha"
+        default HELIKE_APP_HAL_BACKEND_MOCK
+        help
+            O Alpha virtual (20/12/26) usa HAL mock com testes de host e loop
+            5 Hz em QEMU. O backend ESP32-S3 permanece como esqueleto até os
+            drivers reais de A1.3-A1.6.
+
+        config HELIKE_APP_HAL_BACKEND_MOCK
+            bool "Mock (Alpha virtual / testes host)"
+
+        config HELIKE_APP_HAL_BACKEND_ESP
+            bool "ESP32-S3 (esqueleto HAL, drivers pendentes)"
+    endchoice
+
 endmenu
