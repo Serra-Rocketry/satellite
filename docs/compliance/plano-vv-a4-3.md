@@ -61,7 +61,7 @@ condições/Passos/Resultado esperado/Evidência). Prioridade: `C`=Critical,
 | TC-200 | Estado de descida: vz/EMA monotônico negativo, latch de fase DESCENT (bordas: NaN/Inf, dt=0) | — | só entra em DESCENT com vz < 0 consistente; ignora inválidos | log Unity (CI `host-tests-native`) | A1.8 |
 | TC-201 | Validação de faixas dos sensores (NaN/Inf/range) | — | descarta amostra inválida, mantém último válido | log Unity (CI `host-tests-native`) | A1.3/A1.4 |
 | TC-202 | Codificador/decodificador MAVLink (pacote válido/inválido/truncado) | SAT 1.1.2, ECS 9.2.3 | round-trip byte-a-byte; lixo descartado | log Unity | A2.2–A2.3, A2.6 |
-| TC-203 | Encoder de telemetria → CSV de 18 campos (compat. WebUI) | — | campos idênticos ao Helike I | CSV diff | A2.3 |
+| TC-203 | Encoder de telemetria → MAVLink 2 (`HELIKE_STATE`, `ROCKET_STATE`, `DRONE_STATE`) | ECS 9.2.3 | frames válidos e decodificados pelo pymavlink/GS; sem CSV legado; payloads 48/46/41 B | log/decodificação | A2.1–A2.3 |
 
 ### 4.3 Componente ESP-IDF (no CI)
 
@@ -86,11 +86,12 @@ condições/Passos/Resultado esperado/Evidência). Prioridade: `C`=Critical,
 | ID | Caso | Requisito | Critério | Evidência | Tarefa |
 |---|---|---|---|---|---|
 | TC-500 | **RSSI × distância + PER** (do Caminho crítico) | ECS 9.2.3 | **PER < 5%** até o alcance projetado | CSV RSSI/PER | A2.7 |
-| TC-501 | Airtime/duty cycle em SF7/CR 4/5 (D2: recalcular antes de A2.4/A2.5) | ECS 9.2.5 | pacote cabe na janela; sem colisão no bench 2 nós | log airtime | D2, A2.4–A2.5 |
+| TC-501 | Airtime/duty cycle com TX 1 Hz nos 3 nós em SF7/CR 4/5 (D2: recalcular SF/CR antes de A2.4/A2.5) | ECS 9.2.5 | pacote cabe na janela de 1 s; 3 nós em slots sem colisão (bench/simulação); referência D13: frames 60/58/53 B ≈ 328,5 ms/s (~33%) | log airtime | D2, A2.4–A2.5 |
 | TC-502 | Downlink de comandos Solo→Satélite + ACK | D1, ECS 9.2.3 | comando executado e confirmado < 5 s | log 2 nós | A2.6 |
 | TC-503 | **Ejeção horizontal (simulador de deployer)**: V_ej, T_ej, T_ant, T_init, integridade | REC 10.1.5b/10.1.6, GEN 4.1.4 | ≤ 20 g; deploy ≤ 1.500 m extrapolado; sem dano | relatório | A3.9 |
 | TC-504 | Drop tests de desenvolvimento (3 quedas válidas) | STR 8.1.1 | descida autorrotativa nominal | vídeo/CSV | A3.7 |
 | TC-505 | Teste ~200 m (Asa3, 2 asas) — fecha achado #8 do MR | STR 8.1.1 | executado/documentado | relatório | A3.8 |
+| TC-506 | Mapeamento RSSI/SNR do drone: RX dedicado + Yagi down-looking; satélite primário; foguete secundário | ECS 9.2.3, D12 | pacotes válidos com RSSI/SNR; piso de ruído com motores; satélite priorizado em slots; mapa reproduzível | log SD/CSV + atitude/GPS | B1.2, B3.5, B5.1, B5.3 |
 
 ### 4.6 Ambiental (pós-freeze, unidade de voo — A4.5–A4.7)
 

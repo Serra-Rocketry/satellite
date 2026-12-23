@@ -20,6 +20,7 @@ acontece na branch `dev`, integrada na `main`.
 ## Documentação
 
 - [Planejamento do Helike II](docs/planning/README.md) — decisões, Gantts, fluxograma e riscos
+- [Dialect MAVLink](protocol/helike.xml) — fonte única de `HELIKE_STATE`, `ROCKET_STATE` e `DRONE_STATE`
 - [`dev-libraries`](https://github.com/Serra-Rocketry/dev-libraries) — componentes ESP-IDF compartilhados
 
 ## Firmware

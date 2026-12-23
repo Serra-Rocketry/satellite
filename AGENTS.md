@@ -76,16 +76,16 @@ e consomem `dev-libraries` por **submódulo pinado**.
 | Build | **PlatformIO `framework = espidf`** no Alpha; `idf.py` no produto |
 | Sensores | GPS **NEO-M8N**; **BME280** (satélite, higrômetro obrigatório); **BMP280/BMP390** (foguete); IMU **LSM6DS3** (D11); rádio **RFM95W** |
 | Storage | **MicroSD primário + fallback LittleFS** (D9, revê ADR-003) |
-| Comunicação | **MAVLink 2 sobre LoRa**; dialect XML como fonte única |
+| Comunicação | **MAVLink 2 sobre LoRa**; dialect XML como fonte única (`HELIKE_STATE`/`ROCKET_STATE`/`DRONE_STATE`, D13); **TX base 1 Hz nos 3 nós** com loop local em 5 Hz (D2) |
 | Bibliotecas | `dev-libraries` via **submódulo pinado**; componentes ESP-IDF puros |
 | Repositórios | `satellite` + `flight-computer` (produtos) e `dev-libraries` (compartilhado) |
 
-### 2.2 Decisões (D1–D10)
+### 2.2 Decisões (D1–D13)
 
 | ID | Tema | Status |
 |---|---|---|
 | D1 | Downlink de comandos Solo→Satélite | **Entra no MVP** (A2.6) |
-| D2 | Taxa de TX, SF e CR | **Adiada** — recalcular antes de A2.4/A2.5 (Jan/27); até lá SF7/CR 4/5, TX ≤ 1 Hz |
+| D2 | Taxa de TX, SF e CR | **TX base 1 Hz nos 3 nós** (satélite, foguete e drone; loop local 5 Hz, 21/12/26); SF/CR a recalcular antes de A2.4/A2.5 (Jan/27); manter SF7/CR 4/5 até lá |
 | D3 | Papel do drone | **Ferramenta do setor / missão secundária**; não é 2ª missão da LASC |
 | D4 | Data do Mission Report e PUs | **Sem data** (8ª edição não anunciada); planejar cenário antecipado |
 | D5 | Frames 1P | Meta ≥ 3 frames até Dez/26; lote de merch em Abr/27 indefinido |
@@ -94,6 +94,9 @@ e consomem `dev-libraries` por **submódulo pinado**.
 | D8 | Onde vive o MAVLink | Dialect nasce no satélite; componente em `dev-libraries` depois |
 | D9 | Storage | **MicroSD primário + fallback LittleFS** |
 | D10 | Naming | Seguir issues #7–#12 (`<modelo>/`); renomear `sensor_lsm6ds3` → `lsm6ds3` |
+| D11 | IMU | **LSM6DS3** substitui o ICM-20602 (12/12/26) |
+| D12 | RF do drone | **2 LoRa**: link GS (transceptor + omni) e mapeamento (RX-only + Yagi de discos down-looking); satélite primário, foguete secundário (21/12/26) |
+| D13 | Dialect MAVLink | **Uma mensagem por nó**: `HELIKE_STATE` (42100), `ROCKET_STATE` (42101), `DRONE_STATE` (42102), IDs provisórios; `compid=1`; XML em `protocol/helike.xml` (23/12/26) |
 
 ### 2.3 Cronograma e milestones
 
@@ -230,7 +233,7 @@ O pinout do Helike II **ainda não está fechado** (A1.1/A3.1). Restrições do 
   sensor/rádio. Use `esp_log` com TAG do módulo.
 - **Sensores:** valide NaN/Inf e faixas físicas antes de propagar; em falha, use
   último valor válido e registre o erro.
-- **Tempo:** loop de 5 Hz no satélite; meça jitter e mantenha < 10 ms.
+- **Tempo:** loop de 5 Hz no satélite; transmissão de rádio a 1 Hz nos 3 nós (D2); meça jitter e mantenha < 10 ms.
 - **Sem números mágicos:** centralize em `config.h`/Kconfig.
 - **Sem segredos:** o repositório é público. Não commitar chaves, tokens,
   transcrições internas cruas ou dados sensíveis.
@@ -421,23 +424,32 @@ board em `Done`.
 
 | Gate | Condição para avançar |
 |---|---|
-| **D2 — TX/SF/CR** | recalcular airtime antes de A2.4/A2.5; até lá SF7/CR 4/5 e ≤ 1 Hz |
+| **D2 — TX/SF/CR** | taxa base de TX **1 Hz nos 3 nós** (loop local 5 Hz) já decidida; recalcular airtime SF/CR antes de A2.4/A2.5; até lá SF7/CR 4/5 e 1 Hz |
 | **Kickoff** | 5 revisões fechadas + capacidade ≤ 0,8 |
 | **Freeze 31/03** | satélite construído; se atrasar, reduzir escopo |
 | **B5.4** | 3 nós satélite→drone→solo visíveis; depende de A4.8 |
 | **PUs ×4** | datas oficiais da 8ª edição confirmadas (S2) |
 
-Orçamento de airtime (referência, BW 125 kHz, janela de 5 Hz = 200 ms):
+Orçamento de airtime (referência, BW 125 kHz; baseline de TX 1 Hz com loop local de 5 Hz):
 
 | Cenário | Airtime | Cabe em 5 Hz? |
 |---|---|---|
 | CSV ~120 B, SF7, CR 4/5 | 199,9 ms | no limite, sem margem |
 | Struct 69 B, SF7, CR 4/5 | 128,3 ms | sim |
 | Struct 69 B, SF8, CR 4/7 | 299,5 ms | não |
+| `HELIKE_STATE` 60 B, SF7, CR 4/5 | 112,9 ms | sim |
+| `ROCKET_STATE` 58 B, SF7, CR 4/5 | 112,9 ms | sim |
+| `DRONE_STATE` 53 B, SF7, CR 4/5 | 102,7 ms | sim |
 | MAVLink ~90 B, SF8, CR 4/5 | 277,0 ms | não |
 
-Para o satélite a 5 Hz, usar **SF7 + CR 4/5** com payload compacto até D2 ser
-recalculado. O drone pode operar a 1–2 Hz com mais folga.
+Baseline do Helike II: **TX de 1 Hz nos 3 nós** (satélite, foguete e drone),
+com loop local de 5 Hz, usando **SF7 + CR 4/5** e o dialect D13 (um frame
+MAVLink por nó). Os três nós devem ser escalonados em slots de 1 s com base de
+tempo comum (GPS/PPS ou sincronização do solo) e guarda para comandos/ACK. Com
+os frames de pior caso (60/58/53 B; o MAVLink 2 faz trim de zeros à direita),
+os três ocupam ~328,5 ms/s (~33%), sobrando ~671,5 ms/s para guarda, comandos,
+ACK e retries. 5 Hz no rádio só para um único nó com payload reduzido, após o
+gate D2.
 
 ---
 
@@ -462,6 +474,7 @@ recalculado. O drone pode operar a 1–2 Hz com mais folga.
 
 - Planejamento: [`docs/planning/README.md`](docs/planning/README.md)
 - Decisões/EPICs/riscos: [`docs/planning/pontos_do_setor.md`](docs/planning/pontos_do_setor.md)
+- Dialect MAVLink: [`protocol/helike.xml`](protocol/helike.xml)
 - Dependências e caminho crítico: [`docs/planning/Fluxograma-Tarefas.md`](docs/planning/Fluxograma-Tarefas.md)
 - Airtime/MAVLink: [`docs/planning/conversa_google_AI_keypoints.md`](docs/planning/conversa_google_AI_keypoints.md)
 - Projeto: https://github.com/orgs/Serra-Rocketry/projects/1

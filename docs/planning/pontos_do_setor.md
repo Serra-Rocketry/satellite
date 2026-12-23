@@ -76,30 +76,30 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 
 > **Papel (decidido em 08/10/2026):** ferramenta do setor e missão secundária do Helike — não é uma segunda missão da LASC.
 
-- **Hardware:** ESP32‑S3 com módulo LoRa RFM95W e ESP32‑CAM acoplado; roda ArduPilot como companion computer.
+- **Hardware:** ESP32‑S3 com dois módulos LoRa — transceptor principal para o link com a GS (antena omnidirecional) e receptor dedicado **RX-only** para mapeamento (Yagi de discos apontada para baixo) — e ESP32‑CAM acoplado; roda ArduPilot como companion computer.
 - **Comunicação:** utiliza o protocolo MAVLink v2 sobre LoRa (915 MHz, SF7 ou SF8, CR 4/5 ou 4/7) para troca de telemetria e comandos entre satélite, drone e estação de solo.
-- **Missão:** ao receber a coordenada da última posição conhecida do foguete, o drone entra em modo _GUIDED_ e voa até o ponto, executa um grid NxN para capturar fotos (via ESP32‑CAM) e medir o RSSI do sinal LoRa do foguete em cada vértice.
+- **Missão:** ao receber a coordenada da última posição conhecida do satélite (alvo principal; foguete como referência secundária) ou do foguete, o drone entra em modo _GUIDED_ e voa até o ponto, executa um grid NxN para capturar fotos (via ESP32‑CAM) e medir o RSSI/SNR dos sinais LoRa do satélite e do foguete em cada vértice.
 - **Retorno:** concluído o grid, o drone aciona o comando `MAV_CMD_NAV_RETURN_TO_LAUNCH` (`RTL`) e retorna autonomamente à base.
-- **Integração com a WebUI:** o receptor de solo reconstrói os pacotes MAVLink em CSV e os envia por USB Serial, mantendo o formato já usado pela WebUI; assim a visualização em tempo real dos três nós (satélite, drone e solo) permanece inalterada.
-- **Nota de airtime (ver D2):** SF8 com CR 4/7 não cabe em janela de 5 Hz (struct 69 B = 299,5 ms; MAVLink ~90 B em SF8/CR 4/5 = 277 ms). Para o drone a 1–2 Hz há folga; para o satélite a 5 Hz, só SF7 + CR 4/5 com payload compacto.
+- **Integração com a WebUI:** o gateway de solo decodifica MAVLink e entrega JSON canônico ao WebUI novo; não há reconstrução do CSV legado. O RSSI/SNR do mapeamento vem do receptor dedicado do drone, não do link GS.
+- **Nota de airtime (ver D2):** SF8 com CR 4/7 não cabe em janela de 5 Hz (struct 69 B = 299,5 ms; MAVLink ~90 B em SF8/CR 4/5 = 277 ms). O baseline do Helike II é **TX de 1 Hz por nó** (loop local de 5 Hz, D2); satélite, foguete e drone operam a 1 Hz no baseline. Em 5 Hz no rádio, só um nó com SF7 + CR 4/5 e payload compacto.
 - **Perspectivas:** futuro desenvolvimento inclui suporte a múltiplos drones, otimização de parâmetros LoRa (SF 8 + CR 4/5) e uso de mensagens MAVLink customizadas para transmitir métricas de RSSI e estado de câmera.
-- **Arquitetura de software:** um gateway Python (pymavlink) no solo lê os pacotes LoRa brutos, decodifica MAVLink e converte para CSV compatível com a WebUI; o mesmo processo envia comandos de missão ao drone via MAVLink sobre LoRa.
+- **Arquitetura de software:** um gateway Python (pymavlink) no solo lê os pacotes LoRa brutos, decodifica MAVLink e normaliza a telemetria em JSON para o WebUI novo; o mesmo processo envia comandos de missão ao drone via MAVLink sobre LoRa.
 - **Grid de busca NxN:** o ponto alvo gera um quadrado de cobertura definido por um tamanho de célula (ex.: 10 m); são gerados waypoints `MAV_CMD_NAV_WAYPOINT` que o ArduPilot segue em modo GUIDED, garantindo sobreposição de 30 % entre células para robustez de RSSI.
 - **Acionamento da câmera:** o ArduPilot aciona um pino GPIO ao alcançar cada waypoint; o ESP32‑CAM conectado ao mesmo GPIO tira a foto, grava em SD com metadados (timestamp, lat/lon, RSSI) e opcionalmente transmite a miniatura via LoRa (payload ≤ 50 B).
-- **Medição de RSSI:** o receptor de solo captura `RADIO_STATUS` ou inclui um campo customizado `RSSI` nas mensagens MAVLink; esses valores são logados e enviados à WebUI para visualização em mapa de calor.
+- **Medição de RSSI:** o receptor dedicado no drone registra `packet RSSI` + `SNR` dos pacotes válidos do satélite (primário) e do foguete (secundário), com filtro por `sysid`/CRC; os valores são logados no SD e enviados à WebUI para o mapa de calor.
 - **Segurança e fail‑safe:** watchdog hardware monitorado, fallback automático para `RTL` após perda de link > 5 s ou bateria < 20 %; modo de emergência pode ser acionado por comando `MAV_CMD_DO_SET_MODE`.
-- **Riscos e mitigação:** interferência entre satélite e drone mitigada por taxas de transmissão diferentes (satélite 5 Hz, drone 1 Hz); uso de diferentes `sync_word` opcional; monitoração de carga de transmissão para evitar saturação do canal LoRa.
+- **Riscos e mitigação:** interferência entre satélite, foguete e drone mitigada por escalonamento temporal/fases e taxa base de **1 Hz por nó**, com base de tempo comum e jitter; uso de diferentes `sync_word` opcional; monitoração de carga de transmissão para evitar saturação do canal LoRa.
 
 ---
 
-## Decisões e pendências (status em 08/10/2026)
+## Decisões e pendências (status em 21/12/2026)
 
 > Revisão cruzada dos documentos + respostas do lead do payload. Os docs sinalizam "D#" onde o item ainda afeta o texto.
 
 | ID | Tema | Status | O que foi decidido / o que falta | Docs afetados |
 |---|---|---|---|---|
 | **D1** | Downlink de comandos (Solo→Satélite) | ✅ **Decidido: ENTRA no MVP** | Vira F11 (PRD), S11 (user-stories, estimativa preliminar 5 pts), Prompt 6 (vibe-spec) e A2.6 sem condicionante. Atende o **bônus de half/full-duplex (50 pts) do Successful Communication** (SCSM Ed. 7). Timing das janelas de RX depende de D2. | PRD, user-stories, vibe-spec, prototype-plan, A2.6 |
-| **D2** | Taxa de TX do satélite, SF e CR | ⏳ **Adiada — será recalculada no momento certo** | Gatilho: após - (forense do link) e antes de iniciar A2.4/A2.5 (Jan/27). Até lá, usar config estática conservadora (SF7/CR 4/5, TX ≤ 1 Hz). Referência: struct 69 B em SF8+CR 4/7 = 299,5 ms e MAVLink ~90 B em SF8 = 277 ms **não cabem na janela de 5 Hz (200 ms)**. | PRD, S8/S9/S11, vibe-spec, A2.4–A2.5 |
+| **D2** | Taxa de TX, SF e CR | 🟡 **Taxa base de TX decidida: 1 Hz nos 3 nós** (21/12/26); SF/CR a recalcular em Jan/27 | Loop de amostragem/controle em **5 Hz**; rádio a **1 Hz por nó** (satélite, foguete e drone), com slots/fases, base de tempo comum e jitter. Até A2.5, manter **SF7/CR 4/5**; comandos/ACK fora da cadência. Com o dialect D13 (um frame/nó), `HELIKE_STATE` 60 B ≈ 112,9 ms; `ROCKET_STATE` 58 B ≈ 112,9 ms; `DRONE_STATE` 53 B ≈ 102,7 ms; 3 nós ≈ 328,5 ms/s (~33%). Após a calibração, reavaliar aumento pontual de taxa com novo cálculo de airtime. | PRD, S8/S9/S11, vibe-spec, A2.1–A2.5 |
 | **D3** | Papel do drone | ✅ **Decidido: ferramenta do setor / missão secundária do Helike** — *não* é uma segunda missão da LASC | Não depende de regra de inscrição de 2ª missão. Contin uma competindo por capacidade (S1). **Em aberto, separado:** levar *outro satélite* (ex.: Thonyan II), conforme "Levar ou não outra missão" e "Definir se o Helike II será o único". | Track B, S1/S2, riscos |
 | **D4** | Data do Mission Report e dos Progress Updates | ⏳ **Sem data: 8ª edição ainda não anunciada** | Planejar com cenário antecipado (congelar texto de V&V em Mai/27). Revisar quando o SCSM 2027 sair; enquanto isso, usar os prazos do SCSM E07 R01 (2026) como referência. | C1, PU (S3), marcos |
 | **D5** | Frames 1P | 🟡 **Meta do lead: ≥ 3 frames prontos até Dez/26.** Lote de merch (Abr/27): **indefinido** | A meta cabe em A3.3 (compras, Nov) → A3.4 (usinagem IPRJ, Dez); comprar tubo para ≥ 3 + reserva e reservar slot do IPRJ em Nov. **A3.3 concluída em 01/12/26**: tubo Al 6060 50,8×50,8 mm × 1,5 m (R$ 78,99, ~20 frames) e slot IPRJ reservado; composição dos 3 (1º artigo, candidato a voo, protótipo/merch) decidida. | A3.3–A3.4, A3.10, C6, quest-1p-frames-plan |
@@ -109,6 +109,37 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 | **D9** | Storage do Helike II | ✅ **Decidido: MicroSD primário + fallback LittleFS** | Revê o ADR-003 (LittleFS-only) para o Helike II. | A1.7 |
 | **D10** | Naming dos componentes | ✅ **Decidido: seguir as issues #7–#12 (`<modelo>/`)** | Renomear o único componente existente `sensor_lsm6ds3` → `lsm6ds3`. | A0.2 |
 | **D11** | IMU do satélite | ✅ **Decidido: LSM6DS3 substitui o ICM-20602** (12/12/26) | Sem oferta BR do ICM-20602; LSM6DS3 tem preço BR (Curto Circuito, R$ 22,00, esgotado na data — evidência na cotação C6.2), ~R$ 7 no AliExpress, menor consumo (~1 mA) e o `dev-libraries` já nomeia o componente `lsm6ds3` (D10). | A0.3, A1.4, C6.2 |
+| **D12** | Arquitetura de RF do drone | ✅ **Decidido: 2 LoRa — link GS (transceptor + omni) e mapeamento (RX-only + Yagi de discos down-looking)** (21/12/26) | O RX dedicado ouve satélite (primário) e foguete (secundário) no mesmo canal/SF, em slots TDMA, e registra `packet RSSI` + `SNR` de pacotes válidos; o TX do drone ocorre fora dos slots de escuta. Validar frequência/VSWR/ganho/beamwidth/polarização/conector da Yagi em 915 MHz e risco de null de polarização. | A2.1, B1.1, B1.2, B2.2, B3.5, B5.1, B5.4 |
+| **D13** | Dialect MAVLink / pacotes | ✅ **Decidido: uma mensagem por nó (`HELIKE_STATE`, `ROCKET_STATE`, `DRONE_STATE`), IDs 42100–42102 provisórios, compid=1** (23/12/26) | XML em `protocol/helike.xml`; cada nó envia um único frame MAVLink 2 a 1 Hz (60/58/53 B, ~33% de ar para os 3 nós). `sysid` provisórios: 213 satélite, 11 foguete, 2 drone, 255 solo. Comandos/ACK continuam no `common.xml`; gateway sintetiza JSON/MAVLink padrão localmente. Reavaliar IDs quando saírem os Mission IDs de 2027. | A2.1–A2.3, B2.2, B4.1, V&V |
+
+### Decisão D2 — taxa de transmissão (21/12/2026)
+
+- **Loop local em 5 Hz:** amostragem, filtro de `vz`, detecção de apogeu/FSM, validação e controle permanecem em 5 Hz; o log local segue sua própria cadência, independente do rádio.
+- **Rádio em 1 Hz por nó:** satélite, foguete e drone transmitem uma vez por segundo; cada nó envia **uma mensagem do dialect Helike** (D13): `HELIKE_STATE`, `ROCKET_STATE` ou `DRONE_STATE`. O pacote no ar é MAVLink, não CSV, e o WebUI/receptor não deve assumir 5 Hz no enlace.
+- **Escalonamento:** os três nós transmitem em slots/fases diferentes (ex.: satélite 0,00–0,25 s; foguete 0,30–0,55 s; drone 0,60–0,85 s; 0,85–1,00 s reservado a comandos/ACK e guarda), com base de tempo comum (GPS/PPS ou sincronização do solo). Comandos e ACKs têm prioridade e saem fora da cadência.
+- **Orçamento de airtime (SF7/BW125/CR4/5, CRC on, D13):** `HELIKE_STATE` 60 B ≈ 112,9 ms, `ROCKET_STATE` 58 B ≈ 112,9 ms e `DRONE_STATE` 53 B ≈ 102,7 ms por segundo; os três nós ocupam ~328,5 ms/s (~33%), sobrando ~671,5 ms/s para guarda, comandos, ACK e retries. Em 5 Hz os três não cabem.
+- **Reavaliação:** após a calibração A2.4/A2.5, só considerar aumento de taxa com novo cálculo de airtime, slots e margem de comando; 5 Hz continua restrito a um único nó com payload reduzido. Até lá, **SF7 + CR 4/5** e **1 Hz nos três** são o baseline.
+- **Trade-off aceito:** o mapa em tempo real fica menos denso (ex.: ~100 m entre atualizações a 100 m/s), mas a recuperação depende da posição após o pouso e o log local não depende da taxa de rádio.
+
+### Decisão D12 — arquitetura de RF e mapeamento do drone (21/12/2026)
+
+- **Dois rádios LoRa no drone:** (1) link GS com transceptor e antena omnidirecional; (2) mapeamento com **segundo LoRa RX-only** e **Yagi de discos** apontada para baixo. O link GS não é usado para o mapeamento, preservando comando/telemetria e evitando a disputa half-duplex.
+- **Alvos:** o **satélite é o alvo principal**; o foguete é referência secundária/fallback. O receptor dedicado ouve os dois no mesmo canal/SF/BW, filtra por `sysid`/CRC e prioriza o slot do satélite. Se satélite e foguete usarem canais diferentes, reavaliar hopping/segundo RX antes de fechar.
+- **Tempo:** usar os slots TDMA de 1 s da D2, com base de tempo comum (GPS/PPS ou sincronização do solo) e guarda; o drone não transmite durante os slots de escuta do satélite/foguete.
+- **Aquisição de RSSI:** registrar `packet RSSI` + `SNR` apenas de pacotes válidos; descartar RSSI instantâneo/raw; mediana de 3–5 amostras por vértice; como a taxa é 1 Hz, prever dwell de alguns segundos por vértice. Logar GPS, timestamp, atitude, ID do vértice e foto associada.
+- **Antena:** Yagi de discos é direcional e de polarização linear; validar faixa/915 MHz, VSWR/return loss, ganho, largura de feixe, polarização, conector e peso antes de embarcar. Montagem rígida, boom apontando para baixo, cabo curto de 50 Ω e antena afastada de motores/ESC/bateria/câmera/frame de carbono. Testar em atitudes/orientações representativas; se houver null de polarização, avaliar antena circular/dual-pol.
+- **Ruído/interferência:** medir o piso de ruído com motores/ESC ligados; usar separação física entre os dois rádios/antenas; não confiar em carrier sense (hidden nodes); o escalonamento resolve colisões, e a Yagi só ajuda a rejeitar interferência de outras direções, não a do próprio TX ou de sinais na mesma direção.
+- **Fallback:** compartilhar o rádio principal em “modo mapeamento” (pausando TX e re-sincronizando) só se peso/custo impedirem o segundo rádio; não é o baseline e aumenta o risco operacional.
+- **Validação:** B1.2 (antena/bench), B5.1 (piso de ruído e isolamento entre rádios), B5.3 (voo de grid) e B5.4 (satélite→drone→solo); B3.5 deve salvar RSSI/SNR por vértice.
+
+### Decisão D13 — dialect MAVLink e pacotes (23/12/2026)
+
+- **Uma mensagem por nó, um frame por segundo:** `HELIKE_STATE` (satélite, ID provisório 42100, payload 48 B / frame 60 B), `ROCKET_STATE` (foguete, 42101, payload 46 B / frame 58 B) e `DRONE_STATE` (drone, 42102, payload 41 B / frame 53 B), no XML `protocol/helike.xml`. Cada frame inclui o cabeçalho MAVLink 2 e CRC (12 B), sem assinatura; são tamanhos de **pior caso** — o MAVLink 2 faz trim de zeros à direita e o frame real pode ficar menor.
+- **Endereçamento provisório:** satélite `sysid=213`, foguete `sysid=11`, drone `sysid=2`, solo `sysid=255`; `compid=1` em todos os veículos (`MAV_COMP_ID_AUTOPILOT1`). Reavaliar quando saírem os Mission IDs de 2027.
+- **Campos:** satélite e foguete compartilham tempo, GPS (lat/lon/alt), altitude barométrica e máxima, `vz` filtrada, pressão, temperatura, IMU (3 eixos de aceleração e giro), satélites/fix, estado e flags; só o satélite leva umidade. O drone leva posição/altitudes, `vz`, proa, bateria, GPS, modo ArduCopter, estado/flags e a última medição de RSSI/SNR do receptor dedicado para satélite (primário) e foguete (secundário).
+- **Escalas:** lat/lon em `degE7`; altitudes em mm; `vz` em cm/s; pressão em hPa×10; temperatura em °C×100; umidade em %×100; acelerômetro em cm/s²; giro em deg/s×10; proa em centi-graus. Campos inválidos são cobertos pelas flags de validade e por `fix_type=GPS_FIX_TYPE_NO_GPS`; no satélite/foguete, GPS ausente zera lat/lon/alt.
+- **Fora do ar:** o baseline **não envia** `HEARTBEAT`, `GLOBAL_POSITION_INT` nem CSV; comandos, ACK e mensagens de missão continuam usando `common.xml` fora da cadência de 1 Hz. O gateway pode sintetizar `GLOBAL_POSITION_INT`/JSON localmente para o WebUI.
+- **Evidência A2.1:** `mavgen.py` (pymavlink, wire 2.0) gerou o dialect em Python e C e os três round-trips codificam/decodificam com `sysid`/`compid` corretos: payloads 48/46/41 B, frames máximos 60/58/53 B, `crc_extra` 19/58/230; o frame C de `HELIKE_STATE` (60 B, todos os campos preenchidos) foi decodificado pelo dialect Python. Com SF7/BW125/CR4/5: ~112,9/~112,9/~102,7 ms por nó; 3 nós ≈ 328,5 ms/s (~33%).
 
 ---
 
@@ -129,6 +160,7 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 | `quest-compliance-pack.md` | Quest 6 — matriz SCSM, plano V&V, mock LRR, dossiê. | Executar A4/A5/A7. |
 | `quest-score-backlog.md` + `rubric-mapping.csv` | Quest 7 — modelo de pontos (índice de priorização) e fonte de verdade em CSV (v2, normalizado). | Ordenar o board do GitHub; recalibrar com scorecards 2026. |
 | `conversa_google_AI_keypoints.md` | Resumo verificado da conversa sobre payload binário/MAVLink e airtime. | Referência para D2 e A2.4–A2.5. |
+| [`protocol/helike.xml`](../../protocol/helike.xml) | Dialect MAVLink 2 do setor: `HELIKE_STATE`, `ROCKET_STATE`, `DRONE_STATE` (D13). | Fonte única para satélite, foguete, drone e gateway; validar com `mavgen`. |
 | `confirmacao-score-s5.md` | S5 — metas de scoring confirmadas com o lead (Successful Communication + bônus duplex; Dual-Challenge Bonus; Technological Readiness na bancada). Códigos antigos da Ed. 6 removidos dos docs. | Priorizar A2 (duplex depende de D2); informar Dual-Challenge na LRR. |
 | `plano-vv-a4-3.md` | A4.3 — plano V&V: ~35 TCs (sim→host→componente→HIL→campo→ambiental→LRR), rastreados à matriz A4.1, campanha por gate. | Executar testes por gate; evidência na issue/PR. |
 | `analise-design-implementation-a4-11.md` | A4.11 — investigação da nota DI 2026 (72 vs mediana 84; DI avaliada on-site, corr DI×MR −0,57; link LoRa custou ~234 pts de TRL). | Alinhar meta 2027 (DI ≥ 90, TRL ≥ 550) e prioridade da A2. |
@@ -221,14 +253,21 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 
 | ID | Tarefa | Janela | Depende | Critério de Sucesso |
 |---|---|---|---|---|
-| **A2.1** | XML `SATELLITE_STATE` (dialect compartilhado; nasce no satélite) | Dez/26 | - | Campos documentados. |
+| **A2.1** | XML do dialect (`HELIKE_STATE`, `ROCKET_STATE`, `DRONE_STATE`; nasce no satélite, D13) | Dez/26 | - | `protocol/helike.xml` validado com `mavgen`/pymavlink; campos documentados. |
 | **A2.2** | Integração MAVLink (C) no ESP-IDF — depende do componente A0.4 | Dez/26 | A1.1, A0.4 | Compila integrado. |
 | **A2.3** | Encoder telemetria (state→MAVLink) | Dez/26 | A2.1,A2.2 | Pacotes válidos em GCS. |
-| **A2.4** | Jitter adaptativo anti-colisão | Jan/27 | A1.8 | Redução de colisão em bench/campo. |
-| **A2.5** | Calibração airtime (SF/CR) | Jan/27 | A2.3 | Dentro do duty cycle. |
+| **A2.4** | Jitter adaptativo anti-colisão | Jan/27 | A1.8 | 3 nós em slots de 1 s com base de tempo comum; redução de colisão em bench/campo. |
+| **A2.5** | Calibração airtime (SF/CR) | Jan/27 | A2.3 | Dentro do duty cycle com TX base 1 Hz nos 3 nós (D2). |
 | **A2.6** | Decoder comandos (Solo→Satélite) + ACK | Fev/27 | A2.3, A2.5 | Comando recebido, executado e confirmado. |
 | **A2.7** | Teste campo RSSI×distância/PER | Fev/27 | A2.5 | PER < 5%. |
 | **A2.8** | Freeze protocolo | Mar/27 | A2.7 | Esquema versionado. |
+
+> **Esboço de slots (A2.4, 21/12/2026):** com TX base 1 Hz nos três nós, usar
+> janela de 1 s com fases fixas (ex.: satélite 0,00–0,25 s; foguete
+> 0,30–0,55 s; drone 0,60–0,85 s) e reservar 0,85–1,00 s para comandos/ACK e
+> guarda. As fases dependem de base de tempo comum (GPS/PPS ou sincronização
+> do solo) e serão revalidadas em A2.4/A2.5; jitter aleatório não substitui o
+> escalonamento.
 
 #### 🔧 EPIC A3 — Estrutura, SRAB & Frames 1P
 
@@ -279,15 +318,15 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 
 | ID | Tarefa | Janela | Depende | Critério de Sucesso |
 |---|---|---|---|---|
-| **B1.1** | Integração ESP32-CAM e Payload LoRa | Nov/26 | - | Câmera e rádio operacionais. |
-| **B1.2** | Implementação de Antena (Decisão: Antena Drone vs. Direcional Down-looking) | Nov/26 | B1.1 | Antena instalada e validada. |
+| **B1.1** | Integração ESP32-CAM, LoRa principal e 2º LoRa RX-only | Nov/26 | - | Câmera, dois rádios e antenas operacionais. |
+| **B1.2** | Antenas do drone: omni no link GS + Yagi de discos down-looking no mapeamento | Nov/26 | B1.1 | Antenas instaladas e validadas em 915 MHz (VSWR/ganho/polarização). |
 
 #### 📶 EPIC B2 — Firmware e Protocolo
 
 | ID | Tarefa | Janela | Depende | Critério de Sucesso |
 |---|---|---|---|---|
 | **B2.1** | ArduPilot companion | Dez/26 | B1.3 | Rodando. |
-| **B2.2** | Bridge MAVLink↔LoRa | Jan/27 | B2.1 | Conexão OK. |
+| **B2.2** | Bridge MAVLink↔LoRa (link GS + RX dedicado RX-only) | Jan/27 | B2.1 | Link GS e leitura de RSSI/SNR do RX dedicado OK. |
 | **B2.3** | Comandos missão | Jan/27 | B2.2 | Executam corretamente. |
 | **B2.4** | Heartbeat Drone↔Solo | Jan/27 | B2.2 | Detecção <5s. |
 
@@ -299,22 +338,22 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 | **B3.2** | Gerador waypoints NxN | Fev/27 | B3.1 | Grade gerada. |
 | **B3.3** | Voo autônomo GUIDED | Fev/27 | B3.2 | Segue grade. |
 | **B3.4** | Trigger câmera GPIO | Fev/27 | B3.3 | Foto por vértice. |
-| **B3.5** | Metadados+RSSI | Mar/27 | B3.4 | Salvos corretamente. |
+| **B3.5** | Metadados+RSSI/SNR | Mar/27 | B3.4 | RSSI/SNR do satélite (primário) e foguete (secundário) salvos por vértice, com GPS/atitude/ID. |
 | **B3.6** | Fail-safe RTL | Mar/27 | B3.3 | Retorno automático. |
 
 #### 🖥️ EPIC B4 — Solo e WebUI
 
 | ID | Tarefa | Janela | Depende | Critério de Sucesso |
 |---|---|---|---|---|
-| **B4.1** | Gateway pymavlink LoRa→CSV | Jan/27 | B2.2 | Decodifica corretamente. |
-| **B4.2** | Mapa de calor RSSI | Fev/27 | B4.1 | Tempo real. |
+| **B4.1** | Gateway pymavlink LoRa→JSON | Jan/27 | B2.2 | Decodifica e normaliza MAVLink; WebUI novo sem CSV legado. |
+| **B4.2** | Mapa de calor RSSI/SNR | Fev/27 | B4.1 | Satélite (primário) e foguete (secundário) em tempo real. |
 | **B4.3** | UI comandos missão | Fev/27 | B4.1 | Funcional. |
 
 #### 🧪 EPIC B5 — V&V do Drone
 
 | ID | Tarefa | Janela | Depende | Critério de Sucesso |
 |---|---|---|---|---|
-| **B5.1** | Testes bancada | Mar/27 | B1–B4 | Integrados OK. |
+| **B5.1** | Testes bancada | Mar/27 | B1–B4 | Integrados OK; piso de ruído com motores/ESC e isolamento entre os dois LoRa medidos. |
 | **B5.2** | Voo manual assistido | Abr/27 | B5.1 | Estável. |
 | **B5.3** | Voo grid autônomo | Mai/27 | B5.2 | Executou com fotos. |
 | **B5.4** | Integrado satélite→drone→solo | Mai/27 | B5.3,A4.8 | 3 nós visíveis. |

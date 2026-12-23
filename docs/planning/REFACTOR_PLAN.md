@@ -76,6 +76,7 @@ satellite/
 ├── external/dev-libraries/       # submódulo pinado
 ├── hardware/                     # CAD/mecânica (chassis/), eletrônica
 ├── firmware/                     # projeto PlatformIO espidf, target S3
+├── protocol/                     # dialect MAVLink 2 (fonte única)
 ├── docs/
 │   ├── planning/                 # fonte de verdade de gestão
 │   └── compliance/               # matriz A4.1, V&V, auditorias
