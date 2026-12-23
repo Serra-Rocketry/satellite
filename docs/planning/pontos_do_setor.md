@@ -177,6 +177,14 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 > virtual (HAL + mocks + testes de host + loop 5 Hz em QEMU). As tarefas do
 > Alpha com alvo **31/12** são o fechamento de dezembro e **não bloqueiam** o
 > checkpoint; permanecem no milestone Alpha para rastreabilidade.
+>
+> **A3 do Alpha (19/12/2026):** baseline virtual entregue com HAL/mock,
+> interface de filtro de vz (EMA como adaptador padrão), 20 testes Unity de
+> host em 7 suítes, CI `host-tests`/`qemu-baseline` e loop de 5 Hz em QEMU
+> (período médio 200,0 ms, mediana do jitter 0 ms; TC-400 em bancada fica no
+> Beta). Drivers reais (A0.3/A1.3–A1.7), MAVLink
+> (A2.1–A2.3) e medição em bancada seguem no fechamento de dezembro; ver
+> [`A3-alpha-2026-12.md`](A3-alpha-2026-12.md).
 
 ---
 
@@ -385,3 +393,26 @@ Julgo que pode ser interessante, mas acho que seria válido apenas se no momento
 | **Reprovação LRR** | Crítico | Mock LRR Mai (A4.9/A7.5) | Força-tarefa p/ correções |
 | **Capacidade insuficiente / sobreposição de papéis** | Alto | S1 (orçamento de capacidade) + redistribuir papéis antes do Kickoff | Sequenciar: satélite primeiro, drone pós-freeze |
 | **Prazo oficial do Mission Report anterior ao previsto** | Alto | D4: edição não anunciada; planejar com cenário antecipado e revisar quando sair | Antecipar C1.1–C1.6 e congelar texto de V&V em Mai/27 |
+
+## Método de execução (lean aplicado, 12/12/2026)
+
+Decisão de método (lead, 12/12/26): o sistema de gestão existente (matriz de compliance,
+gates, board, EPICs) já é o "sistema lean" do projeto — não criar camada de frameworks
+paralela. Adota-se apenas o que ataca gargalo real (capacidade) ou cultura de qualidade:
+
+1. **WIP limit no board:** cada pessoa com no máximo **2 tarefas `In Progress`
+   simultâneas** (a 2×6 h/sem, mais que isso significa troca de contexto, não progresso).
+   Tarefa nova só começa após mover/concluir uma das atuais. Aplica-se desde já; a
+   análise S1 recalibra em Jan/27.
+2. **A3 de meia página por gate** (Alpha, Beta, Integration, Freeze, V\&V, LRR):
+   `Planejado → Aconteceu → Por que divergiu → O que muda`, anexado à issue do EPIC na
+   semana do gate. Barato (30 min) e corrige a lição do Helike I (divergências
+   descobertas tarde).
+3. **5 Whys após falha de teste** (bancada/HIL/campo): causa raiz registrada na
+   sub-issue antes de qualquer correção — corrige a classe do problema, não o sintoma.
+4. **Checklists poka-yoke** para integração, calibração do deployer e procedimentos de
+   bancada (mesmo princípio do checklist LRR, exigido pelo SCSM).
+5. **Four-Box Business Case** (`four-box-business-case-helike-ii.tex`): artefato de
+   aprovação/comunicação (lead, sponsors) — não é ferramenta de acompanhamento; não
+   será revisado em cadência. Um lean canvas só se justifica para a frente C4/C5
+   (divulgação/merch), onde existe "mercado" de fato.

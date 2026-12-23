@@ -18,6 +18,7 @@ Os diagramas Mermaid renderizam nativamente no GitHub.
 | [conversa_google_AI_keypoints.md](conversa_google_AI_keypoints.md) | Resumo verificado sobre payload binário/MAVLink e airtime |
 | [Competições.md](Competições.md) | Competições de interesse e prazos |
 | [REFACTOR_PLAN.md](REFACTOR_PLAN.md) | Estratégia de repositórios, `dev-libraries` e consumo por submódulo pinado |
+| [A3-alpha-2026-12.md](A3-alpha-2026-12.md) | A3 do gate Alpha virtual (20/12/26): planejado, aconteceu, divergência e próximos passos |
 | [capacidade-s1.md](capacidade-s1.md) | Orçamento bottom-up de capacidade (S1) |
 | [compliance/matriz-compliance-helike-ii.md](../compliance/matriz-compliance-helike-ii.md) | Matriz SCSM Ed.7 → solução → evidência |
 | [compliance/plano-vv-a4-3.md](../compliance/plano-vv-a4-3.md) | Plano V&V: pirâmide, campanhas e rastreabilidade |

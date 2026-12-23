@@ -1,3 +1,4 @@
 sdkconfig.*
 !sdkconfig.defaults
+!sdkconfig.qemu_s3
 dependencies.lock

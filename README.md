@@ -31,3 +31,13 @@ Inicialize o submódulo e compile:
 git submodule update --init --recursive
 pio run -d firmware -e helike_s3
 ```
+
+Testes de host (Unity) e baseline virtual em QEMU (loop 5 Hz):
+
+```bash
+pio test -d firmware -e native
+firmware/tools/run_qemu_baseline.sh
+```
+
+O CI (`.github/workflows/firmware-ci.yml`) roda `host-tests`, `qemu-baseline`,
+build/lint `helike_s3` e o canário de drift do `dev-libraries`.
