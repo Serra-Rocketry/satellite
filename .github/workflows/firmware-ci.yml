@@ -117,10 +117,10 @@ jobs:
           pipx install platformio
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: Instala QEMU Xtensa e libslirp
+      - name: Instala QEMU Xtensa e dependências
         run: |
           sudo apt-get update
-          sudo apt-get install -y libslirp0
+          sudo apt-get install -y libgcrypt20 libglib2.0-0 libpixman-1-0 libsdl2-2.0-0 libslirp0
           python3 ~/.platformio/packages/framework-espidf/tools/idf_tools.py \
             install qemu-xtensa
 
