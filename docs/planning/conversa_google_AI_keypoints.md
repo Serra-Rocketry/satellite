@@ -2,6 +2,7 @@
 
 > **Origem:** resumo da conversa transcrita em `conversa_google_AI.md` (Google AI Studio), com anotações de verificação independente via busca web em inglês.
 > **Data do resumo:** 30/09/2026 · **Projeto:** payload Serra Rocketry (satélite/foguete) + drone Linceu.
+> **Atualização (21/12/2026):** a decisão D2 fixou a transmissão em **1 Hz nos 3 nós** (satélite, foguete e drone), mantendo o loop local em 5 Hz. As menções a "satélite a 5 Hz" abaixo descrevem a premissa original da conversa; ver D2 em [pontos_do_setor.md](pontos_do_setor.md).
 > **Como ler:** os links em cada item indicam de onde veio a informação verificada.
 
 ---

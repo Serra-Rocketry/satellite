@@ -8,8 +8,8 @@ gantt
     axisFormat  %b %Y
 
         section B1 - Hardware
-    Integração ESP32-CAM (B1.1)        :b1_1, 2026-11-01, 15d
-    Setup Antena (B1.2)                 :b1_2, after b1_1, 15d
+    ESP32-CAM + 2x LoRa (B1.1)         :b1_1, 2026-11-01, 15d
+    Antenas omni + Yagi (B1.2)          :b1_2, after b1_1, 15d
 section B2 - Firmware
     ArduPilot Companion (B2.1)        :b2_1, 2026-12-01, 30d
     Bridge MAVLink + Heartbeat (B2.2-4):b2_2, after b2_1, 60d

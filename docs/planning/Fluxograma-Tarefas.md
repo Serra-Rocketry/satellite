@@ -44,7 +44,7 @@ flowchart TD
 
     %% ============ TRACK A2 — COMUNICAÇÕES ============
     subgraph SG_A2["📡 A2 — Comunicações (MAVLink 2 + LoRa)"]
-        A2_1["A2.1 XML SATELLITE_STATE<br>dialect no satélite (Dez/26)"]
+        A2_1["A2.1 XML dialect<br>HELIKE/ROCKET/DRONE_STATE (Dez/26)"]
         A2_2["A2.2 MAVLink C no ESP-IDF<br>via A0.4 (Dez/26)"]
         A2_3["A2.3 Encoder telemetria (Dez/26)"]
         A2_4["A2.4 Jitter adaptativo<br>anti-colisão (Jan/27)"]
@@ -160,7 +160,7 @@ flowchart TD
         B3_6["B3.6 Fail-safe RTL (Mar/27)"]
     end
     subgraph SG_B4["🖥️ B4 — Solo & WebUI"]
-        B4_1["B4.1 Gateway pymavlink<br>LoRa→CSV (Jan/27)"]
+        B4_1["B4.1 Gateway pymavlink<br>LoRa→JSON (Jan/27)"]
         B4_2["B4.2 Mapa calor RSSI (Fev/27)"]
         B4_3["B4.3 UI comandos missão (Fev/27)"]
     end
@@ -283,7 +283,7 @@ Set/27:  🚀 LASC 2027
 
 | Gate | Onde | Condição para avançar |
 |---|---|---|
-| **D2 — taxa TX/SF/CR** | libera A2.4/A2.5 (Jan/27) | Recalcular airtime antes de iniciar; até lá config conservadora (SF7/CR 4/5, ≤ 1 Hz) |
+| **D2 — taxa TX/SF/CR** | libera A2.4/A2.5 (Jan/27) | TX base **1 Hz nos 3 nós** já decidida (loop local 5 Hz); recalcular airtime SF/CR antes de iniciar; até lá SF7/CR 4/5 e 1 Hz |
 | **Kickoff (30/11/26)** | libera A4.1 + compras A3.3 | 5 revisões anteriores fechadas + S1 (capacidade ≤ 0,8) confirmado |
 | **Freeze (31/03/27)** | libera apenas V&V + merch | Satélite construído — se atrasar: reduzir escopo (Helike I **não** é fallback: hardware mudou) |
 | **B5.4** | precisa A4.8 (link final validado) | 3 nós sat→drone→solo visíveis |

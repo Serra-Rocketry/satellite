@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mavlink>
+  <!--
+    Dialect Helike II — fonte única do protocolo MAVLink 2 sobre LoRa.
+
+    sysid provisórios (reavaliar quando saírem os Mission IDs de 2027):
+      213 = satélite Helike II
+       11 = foguete
+        2 = drone S&F
+      255 = estação de solo
+    compid = 1 em todos os veículos (MAV_COMP_ID_AUTOPILOT1).
+
+    Cada nó transmite UMA mensagem a 1 Hz no seu slot TDMA (D2/D12):
+      HELIKE_STATE, ROCKET_STATE ou DRONE_STATE.
+    Comandos, ACK e mensagens padrão (ex.: COMMAND_LONG) continuam usando
+    os IDs do common.xml e saem fora da cadência de 1 Hz.
+  -->
+  <include>common.xml</include>
+  <dialect>213</dialect>
+
+  <enums>
+    <enum name="HELIKE_MISSION_STATE">
+      <description>Estado da máquina de estados da missão (satélite/foguete).</description>
+      <entry value="0" name="HELIKE_MISSION_STATE_IDLE">
+        <description>Boot, pré-lançamento ou sem estado de voo válido.</description>
+      </entry>
+      <entry value="1" name="HELIKE_MISSION_STATE_ASCENT">
+        <description>Subida detectada.</description>
+      </entry>
+      <entry value="2" name="HELIKE_MISSION_STATE_DESCENT">
+        <description>Descida (latch de descida ativo no satélite).</description>
+      </entry>
+      <entry value="3" name="HELIKE_MISSION_STATE_LANDED">
+        <description>Pouso detectado.</description>
+      </entry>
+      <entry value="4" name="HELIKE_MISSION_STATE_FAILSAFE">
+        <description>Falha ou modo de segurança.</description>
+      </entry>
+    </enum>
+
+    <enum name="HELIKE_FLAGS" bitmask="true">
+      <description>Flags de validade e eventos do satélite/foguete.</description>
+      <entry value="1" name="HELIKE_FLAGS_BARO_VALID">
+        <description>Leitura barométrica válida.</description>
+      </entry>
+      <entry value="2" name="HELIKE_FLAGS_IMU_VALID">
+        <description>Leitura IMU válida.</description>
+      </entry>
+      <entry value="4" name="HELIKE_FLAGS_GPS_VALID">
+        <description>Posição GPS válida.</description>
+      </entry>
+      <entry value="8" name="HELIKE_FLAGS_DESCENT_LATCHED">
+        <description>Latch de descida ativo (não volta a zero).</description>
+      </entry>
+      <entry value="16" name="HELIKE_FLAGS_APOGEE">
+        <description>Apogeu detectado.</description>
+      </entry>
+      <entry value="32" name="HELIKE_FLAGS_PARACHUTE">
+        <description>Paraquedas acionado.</description>
+      </entry>
+      <entry value="64" name="HELIKE_FLAGS_FAILSAFE">
+        <description>Modo de segurança ativo.</description>
+      </entry>
+      <entry value="128" name="HELIKE_FLAGS_RESERVED">
+        <description>Reservado para expansão futura.</description>
+      </entry>
+    </enum>
+
+    <enum name="HELIKE_DRONE_STATE">
+      <description>Estado da missão do drone S&amp;F.</description>
+      <entry value="0" name="HELIKE_DRONE_STATE_IDLE">
+        <description>Desarmado/em espera.</description>
+      </entry>
+      <entry value="1" name="HELIKE_DRONE_STATE_ARMED">
+        <description>Armado, ainda no solo.</description>
+      </entry>
+      <entry value="2" name="HELIKE_DRONE_STATE_TAKEOFF">
+        <description>Decolagem.</description>
+      </entry>
+      <entry value="3" name="HELIKE_DRONE_STATE_GUIDED">
+        <description>Navegando para o ponto alvo em GUIDED.</description>
+      </entry>
+      <entry value="4" name="HELIKE_DRONE_STATE_GRID">
+        <description>Executando o grid de mapeamento.</description>
+      </entry>
+      <entry value="5" name="HELIKE_DRONE_STATE_RTL">
+        <description>Retornando à base (RTL).</description>
+      </entry>
+      <entry value="6" name="HELIKE_DRONE_STATE_LANDED">
+        <description>Pousado.</description>
+      </entry>
+      <entry value="7" name="HELIKE_DRONE_STATE_FAILSAFE">
+        <description>Modo de segurança/falha de link.</description>
+      </entry>
+    </enum>
+
+    <enum name="HELIKE_DRONE_FLAGS" bitmask="true">
+      <description>Flags de estado e validade do drone S&amp;F.</description>
+      <entry value="1" name="HELIKE_DRONE_FLAGS_ARMED">
+        <description>Drone armado.</description>
+      </entry>
+      <entry value="2" name="HELIKE_DRONE_FLAGS_GPS_VALID">
+        <description>GPS do drone com fix válido.</description>
+      </entry>
+      <entry value="4" name="HELIKE_DRONE_FLAGS_MAPPING_ACTIVE">
+        <description>Receptor dedicado está mapeando.</description>
+      </entry>
+      <entry value="8" name="HELIKE_DRONE_FLAGS_CAMERA_READY">
+        <description>Câmera pronta para o próximo vértice.</description>
+      </entry>
+      <entry value="16" name="HELIKE_DRONE_FLAGS_RTL">
+        <description>Retorno à base em andamento.</description>
+      </entry>
+      <entry value="32" name="HELIKE_DRONE_FLAGS_FAILSAFE">
+        <description>Modo de segurança ativo.</description>
+      </entry>
+      <entry value="64" name="HELIKE_DRONE_FLAGS_MAP_SAT_VALID">
+        <description>Última medição de RSSI/SNR do satélite é válida.</description>
+      </entry>
+      <entry value="128" name="HELIKE_DRONE_FLAGS_MAP_ROCKET_VALID">
+        <description>Última medição de RSSI/SNR do foguete é válida.</description>
+      </entry>
+    </enum>
+  </enums>
+
+  <messages>
+    <message id="42100" name="HELIKE_STATE">
+      <description>Estado consolidado do satélite Helike II (sysid provisório 213, compid 1), transmitido a 1 Hz como um único frame MAVLink 2 sobre LoRa. Campos escalados para minimizar airtime; RSSI/SNR são medidos pelo receptor de solo ou pelo receptor dedicado do drone e não são enviados pelo satélite.</description>
+      <field type="uint32_t" name="time_boot_ms" units="ms">Timestamp desde o boot do satélite.</field>
+      <field type="int32_t" name="lat" units="degE7">Latitude GPS em graus * 1e7; zero se o GPS estiver inválido.</field>
+      <field type="int32_t" name="lon" units="degE7">Longitude GPS em graus * 1e7; zero se o GPS estiver inválido.</field>
+      <field type="int32_t" name="alt_gps_mm" units="mm">Altitude GPS (MSL) em milímetros; zero se o GPS estiver inválido.</field>
+      <field type="int32_t" name="alt_baro_mm" units="mm">Altitude barométrica relativa em milímetros.</field>
+      <field type="int32_t" name="max_altitude_mm" units="mm">Maior altitude barométrica registrada em milímetros.</field>
+      <field type="int16_t" name="vz_cms" units="cm/s">Velocidade vertical filtrada em cm/s; positivo para cima.</field>
+      <field type="uint16_t" name="pressure_hpa_x10" units="hPa">Pressão atmosférica em hPa * 10 (ex.: 10132 = 1013.2 hPa); zero se inválida.</field>
+      <field type="int16_t" name="temperature_c_x100" units="cdegC">Temperatura em graus Celsius * 100.</field>
+      <field type="uint16_t" name="humidity_pct_x100" units="%">Umidade relativa em % * 100 (0..10000).</field>
+      <field type="int16_t" name="accel_x_cms2" units="cm/s^2">Aceleração X em cm/s^2 (1 cm/s^2 = 0.01 m/s^2).</field>
+      <field type="int16_t" name="accel_y_cms2" units="cm/s^2">Aceleração Y em cm/s^2.</field>
+      <field type="int16_t" name="accel_z_cms2" units="cm/s^2">Aceleração Z em cm/s^2.</field>
+      <field type="int16_t" name="gyro_x_dps_x10" units="deg/s">Velocidade angular X em graus/s * 10.</field>
+      <field type="int16_t" name="gyro_y_dps_x10" units="deg/s">Velocidade angular Y em graus/s * 10.</field>
+      <field type="int16_t" name="gyro_z_dps_x10" units="deg/s">Velocidade angular Z em graus/s * 10.</field>
+      <field type="uint8_t" name="satellites">Número de satélites GPS usados no fix.</field>
+      <field type="uint8_t" name="fix_type" enum="GPS_FIX_TYPE">Tipo de fix GPS.</field>
+      <field type="uint8_t" name="state" enum="HELIKE_MISSION_STATE">Estado da máquina de estados da missão.</field>
+      <field type="uint8_t" name="flags" enum="HELIKE_FLAGS">Flags de validade e eventos.</field>
+    </message>
+
+    <message id="42101" name="ROCKET_STATE">
+      <description>Estado consolidado do foguete (sysid provisório 11, compid 1), transmitido a 1 Hz como um único frame MAVLink 2 sobre LoRa. Mesmo layout do HELIKE_STATE, sem umidade (BMP280/BMP390 não medem umidade).</description>
+      <field type="uint32_t" name="time_boot_ms" units="ms">Timestamp desde o boot do computador de voo.</field>
+      <field type="int32_t" name="lat" units="degE7">Latitude GPS em graus * 1e7; zero se o GPS estiver inválido.</field>
+      <field type="int32_t" name="lon" units="degE7">Longitude GPS em graus * 1e7; zero se o GPS estiver inválido.</field>
+      <field type="int32_t" name="alt_gps_mm" units="mm">Altitude GPS (MSL) em milímetros; zero se o GPS estiver inválido.</field>
+      <field type="int32_t" name="alt_baro_mm" units="mm">Altitude barométrica relativa em milímetros.</field>
+      <field type="int32_t" name="max_altitude_mm" units="mm">Maior altitude barométrica registrada em milímetros.</field>
+      <field type="int16_t" name="vz_cms" units="cm/s">Velocidade vertical em cm/s; positivo para cima.</field>
+      <field type="uint16_t" name="pressure_hpa_x10" units="hPa">Pressão atmosférica em hPa * 10; zero se inválida.</field>
+      <field type="int16_t" name="temperature_c_x100" units="cdegC">Temperatura em graus Celsius * 100.</field>
+      <field type="int16_t" name="accel_x_cms2" units="cm/s^2">Aceleração X em cm/s^2 (1 cm/s^2 = 0.01 m/s^2).</field>
+      <field type="int16_t" name="accel_y_cms2" units="cm/s^2">Aceleração Y em cm/s^2.</field>
+      <field type="int16_t" name="accel_z_cms2" units="cm/s^2">Aceleração Z em cm/s^2.</field>
+      <field type="int16_t" name="gyro_x_dps_x10" units="deg/s">Velocidade angular X em graus/s * 10.</field>
+      <field type="int16_t" name="gyro_y_dps_x10" units="deg/s">Velocidade angular Y em graus/s * 10.</field>
+      <field type="int16_t" name="gyro_z_dps_x10" units="deg/s">Velocidade angular Z em graus/s * 10.</field>
+      <field type="uint8_t" name="satellites">Número de satélites GPS usados no fix.</field>
+      <field type="uint8_t" name="fix_type" enum="GPS_FIX_TYPE">Tipo de fix GPS.</field>
+      <field type="uint8_t" name="state" enum="HELIKE_MISSION_STATE">Estado da máquina de estados do voo.</field>
+      <field type="uint8_t" name="flags" enum="HELIKE_FLAGS">Flags de validade e eventos (apogeu, paraquedas etc.).</field>
+    </message>
+
+    <message id="42102" name="DRONE_STATE">
+      <description>Estado consolidado do drone S&amp;F (sysid provisório 2, compid 1), transmitido a 1 Hz no link GS. Inclui a última medição de RSSI/SNR do receptor LoRa dedicado (RX-only) para o satélite (primário) e o foguete (secundário), com a flag de validade correspondente.</description>
+      <field type="uint32_t" name="time_boot_ms" units="ms">Timestamp desde o boot do companion/autopiloto.</field>
+      <field type="int32_t" name="lat" units="degE7">Latitude do drone em graus * 1e7.</field>
+      <field type="int32_t" name="lon" units="degE7">Longitude do drone em graus * 1e7.</field>
+      <field type="int32_t" name="alt_msl_mm" units="mm">Altitude MSL em milímetros.</field>
+      <field type="int32_t" name="alt_agl_mm" units="mm">Altitude acima do solo em milímetros.</field>
+      <field type="int16_t" name="vz_cms" units="cm/s">Velocidade vertical em cm/s; positivo para cima.</field>
+      <field type="uint16_t" name="heading_cdeg" units="cdeg">Proa em centi-graus (0..35999).</field>
+      <field type="uint16_t" name="battery_mv" units="mV">Tensão da bateria em milivolts.</field>
+      <field type="uint16_t" name="map_vertex_id">ID do vértice atual do grid (0 = fora do grid).</field>
+      <field type="uint8_t" name="battery_pct" units="%">Carga restante da bateria em % (255 = desconhecido).</field>
+      <field type="uint8_t" name="satellites">Número de satélites GPS usados no fix.</field>
+      <field type="uint8_t" name="fix_type" enum="GPS_FIX_TYPE">Tipo de fix GPS.</field>
+      <field type="uint8_t" name="mode">Modo ArduCopter (custom_mode) para diagnóstico.</field>
+      <field type="uint8_t" name="state" enum="HELIKE_DRONE_STATE">Estado da missão do drone.</field>
+      <field type="uint8_t" name="flags" enum="HELIKE_DRONE_FLAGS">Flags de estado e validade.</field>
+      <field type="uint8_t" name="map_samples">Amostras válidas usadas na última mediana de RSSI/SNR (0..255).</field>
+      <field type="int16_t" name="map_sat_rssi_dbm" units="dBm">RSSI do satélite (mediana das amostras válidas); ver MAP_SAT_VALID.</field>
+      <field type="int16_t" name="map_rocket_rssi_dbm" units="dBm">RSSI do foguete (mediana); ver MAP_ROCKET_VALID.</field>
+      <field type="int8_t" name="map_sat_snr_db" units="dB">SNR do satélite em dB.</field>
+      <field type="int8_t" name="map_rocket_snr_db" units="dB">SNR do foguete em dB.</field>
+    </message>
+  </messages>
+</mavlink>

@@ -9,7 +9,7 @@ Os diagramas Mermaid renderizam nativamente no GitHub.
 
 | Documento | Conteúdo |
 |---|---|
-| [pontos_do_setor.md](pontos_do_setor.md) | Visão geral, decisões (D1–D10), EPICs A0–A5/B/C, riscos e cronograma |
+| [pontos_do_setor.md](pontos_do_setor.md) | Visão geral, decisões (D1–D13), EPICs A0–A5/B/C, riscos e cronograma |
 | [Gantt-Marcos.md](Gantt-Marcos.md) | Marcos críticos (Alpha, Beta, Integration, Freeze, V&V, LRR, LASC) |
 | [Gantt-TrackA.md](Gantt-TrackA.md) | Gantt do satélite (A0–A4) |
 | [Gantt-TrackB.md](Gantt-TrackB.md) | Gantt do drone (B1–B5) |
@@ -33,6 +33,7 @@ Os diagramas Mermaid renderizam nativamente no GitHub.
 - **MCU:** ESP32-S3 (S3FH4R2), dual-core, 2 MB PSRAM, 4 MB flash.
 - **Build:** PlatformIO com `framework = espidf` no Alpha; `idf.py` no produto.
 - **Biblioteca compartilhada:** `dev-libraries` consumido via submódulo pinado.
-- **Comunicação:** MAVLink 2 sobre LoRa; dialect XML como fonte única.
+- **Comunicação:** MAVLink 2 sobre LoRa; dialect XML como fonte única (`HELIKE_STATE`/`ROCKET_STATE`/`DRONE_STATE`, D13); TX base **1 Hz nos 3 nós** (loop local 5 Hz, D2); SF/CR a recalcular em A2.4/A2.5.
+- **Drone S&F:** link GS com transceptor + omni; mapeamento com segundo LoRa **RX-only** + Yagi de discos down-looking; satélite primário e foguete secundário (D12).
 - **Storage:** MicroSD primário + fallback LittleFS.
 - **Missões anteriores:** SR-Coutinho (#261) e Helike I (#213) arquivadas por branch/tag.
