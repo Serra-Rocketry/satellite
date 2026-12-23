@@ -117,6 +117,9 @@ jobs:
           pipx install platformio
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
+      - name: Instala dependências Python do esptool
+        run: python3 -m pip install pyserial intelhex
+
       - name: Instala QEMU Xtensa e dependências
         run: |
           sudo apt-get update
